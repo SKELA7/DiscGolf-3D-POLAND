@@ -245,12 +245,11 @@ button.li{cursor:pointer}
 .codeBox b{display:block;font-size:34px;letter-spacing:.3em;color:#12382c;margin:2px 0}.codeBox small{font-size:11px}
 .conn{font-size:11px;font-weight:700;color:var(--mu)}.conn.ok{color:#0c7a3c}
 /* online HUD */
-#mpBoard{position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 158px);width:150px;padding:6px 8px;pointer-events:none;font-size:11.5px}
-@media (min-width:700px){ #mpBoard{top:calc(env(safe-area-inset-top) + 200px)} }
-#mpBoard .r{display:flex;align-items:center;gap:6px;padding:3px 2px;border-radius:7px}
-#mpBoard .r.turn{background:rgba(240,190,0,0.25)}
-#mpBoard .r i{width:10px;height:10px;border-radius:50%;flex:none}
-#mpBoard .r span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+#mpBoard{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:4;max-width:min(544px,calc(100vw - 16px));width:fit-content;margin:0 auto;display:flex;gap:3px;padding:3px;box-sizing:border-box;border-radius:12px;pointer-events:none;font-size:12px}#mpBoard.hide,body.setOpen.aimOn #mpBoard{display:none}
+#mpBoard .r{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:5px;padding:3px 7px;border-radius:9px}
+#mpBoard.many .r{flex:1 1 0;display:grid;grid-template-columns:9px auto 1fr;column-gap:5px;row-gap:1px;padding:3px 6px}#mpBoard.many{width:auto}#mpBoard.many .r span{grid-column:2/4}#mpBoard.many .r em{grid-column:2}#mpBoard.many .r em+em{grid-column:3}@media (max-width:380px){#bar.mini #sumThrow b{font-size:12px}#bar.mini #setTog{flex-basis:52px}}
+#mpBoard .r i{width:9px;height:9px;border-radius:50%;flex:none}
+#mpBoard .r span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 #mpBoard .r em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
 #mpBoard .r.done span{opacity:.55}
 #mpTurn{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;text-align:center;pointer-events:none;white-space:nowrap}
@@ -374,6 +373,9 @@ button.li{cursor:pointer}
 #sumDisc{flex:1.1}#sumThrow{flex:1.3;flex-direction:column;align-items:stretch !important;justify-content:center;gap:0}#sumThrow>*{max-width:100%;text-align:left}
 body.setOpen #hgt{top:30%;transform:translateY(-50%) scale(.82)}
 #sumDisc>span{min-width:0}#sumDisc .img{flex:none;width:34px;height:34px;border-radius:50%;background-size:cover;background-position:center}
+#sumTilt{display:none;flex:2.1;min-width:0;flex-direction:column;justify-content:center;gap:5px;box-sizing:border-box;border:1px solid rgba(18,56,44,.1);background:rgba(255,255,255,.94);color:var(--ink);border-radius:14px;padding:5px 16px 7px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}#bar.mini #sumTilt{display:flex}#bar.mini #sumDisc{display:none}#bar.mini #sumThrow{flex:1.15}
+#sumTilt .tn{display:flex;align-items:baseline;justify-content:space-between;gap:4px;margin:0 -8px;white-space:nowrap}#sumTilt .tn i{flex:1;font:600 11px/1.2 Inter,sans-serif;color:var(--mu)}#sumTilt .tn i:last-child{text-align:right}#sumTilt b{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+#sumTilt .tk{position:relative;display:block;height:8px;margin:5px 0 4px;border-radius:9px;background:linear-gradient(90deg,#f3b0a4,#e4ebe2 50%,#a9d5f0)}#sumTilt .tk::before{content:"";position:absolute;left:50%;top:-3px;width:2px;height:14px;margin-left:-1px;border-radius:2px;background:rgba(18,56,44,.35)}#sumTilt.one .tk::before{display:none}#sumTilt u{position:absolute;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f3e6ff,#c9a2ff 60%,#8a5bd6);box-shadow:0 2px 8px rgba(18,56,44,.3)}
 #setTog{flex:0 0 58px;flex-direction:column;justify-content:center;gap:0 !important;align-items:center !important;text-align:center !important}
 #setTog .ic{font-size:17px;line-height:1}#setTog.open{background:linear-gradient(180deg,#ffe04a,#ffd21a);color:#2a1a00;border-color:#ffd21a}
 #setBox{display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,0.92);border:1px solid var(--line);border-radius:18px;padding:6px 7px 8px}
@@ -705,6 +707,7 @@ body.uAll.setOpen:not(.peek) #toast{top:calc(env(safe-area-inset-top) + 64px)}bo
   <div id="stRow" class="hide"><button id="stL" title="Krok w lewo, noga przy znaczniku zostaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 5 3 12l7 7v-4.500h4v-5h-4zM17 6.500c1.700 0 2.800 1.600 2.800 3.700 0 1.800-.8 2.900-.8 4.300s.4 1.500.4 2.700c0 1.300-1 2.300-2.400 2.300s-2.300-1-2.300-2.500v-7c0-2.100 1-3.500 2.300-3.500z"/></svg><span><b>Krok</b><small>w lewo</small></span></button><button id="stK" title="Uklęknij, aby rzucić pod gałęziami"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10.500 2.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5zM8 9h4.200l5.600 1.300-.4 1.900-5.200-1v2.900h4.300c1 0 1.700.7 1.700 1.700V21h-2.300v-4.200h-3.600L10 21H3.500v-2.200h5.200L8 15.500z"/></svg><span><b>Uklęknij</b><small>niżej</small></span></button><button id="stR" title="Krok w prawo, noga przy znaczniku zostaje"><span><b>Krok</b><small>w prawo</small></span><svg viewBox="0 0 24 24" style="transform:scaleX(-1)" aria-hidden="true"><path fill="currentColor" d="M10 5 3 12l7 7v-4.500h4v-5h-4zM17 6.500c1.700 0 2.800 1.600 2.800 3.700 0 1.800-.8 2.900-.8 4.300s.4 1.500.4 2.700c0 1.300-1 2.300-2.400 2.300s-2.300-1-2.300-2.500v-7c0-2.100 1-3.500 2.300-3.500z"/></svg></button></div>
   <div class="dirRow"><span class="dLab">Kierunek</span><button class="hb sm" id="dL">◀</button><div id="dTrack"><div id="dMid"></div><div id="dThumb"></div></div><button class="hb sm" id="dR">▶</button><span id="dVal">0°</span><button class="hb sm auto" id="dAuto" title="Ustaw kierunek tak, by linia lotu prowadziła do kosza">🎯</button></div>
   <div id="sumRow">
+    <div id="sumTilt" role="slider" tabindex="0" aria-label="Kąt dłoni: anhyzer, płasko, hyzer"><span class="tn"><i id="stA">Anhyzer</i><b id="stV">Płasko</b><i id="stH">Hyzer</i></span><span class="tk"><u></u></span></div>
     <button id="sumDisc" title="Zmień dysk"><i class="img"></i><span><b>—</b><small></small></span></button>
     <button id="sumThrow" title="Zmień rzut"><b>—</b><small></small></button>
     <button id="setTog" title="Ustawienia rzutu"><span class="ic">⚙</span><small>Ustaw</small></button>
@@ -8833,7 +8836,8 @@ function replayLie(){ if (S.state!=='landed') return; if (!onTee()){ S.nextLie =
 $('prevBtn').addEventListener('click', replayLie);
 function distToBasket(){ return Math.hypot(world.bx-S.lie.x, world.bz-S.lie.z); }
 function baseYaw(){ const q = world.H.ref; if (q && S.lie.z < q[2]) return Math.atan2(q[0]-S.lie.x, q[1]-S.lie.z); return Math.atan2(world.bx-S.lie.x, world.bz-S.lie.z); }
-function laneAim(){ const C = world && (LBX[world.H.custom] || world.H), L = C && C.lane; if (!L || S.mPass) return 0; for (const [[a,b],p] of L) if (S.lie.z >= a && S.lie.z < b){ let q = (Math.atan2(p[0]-S.lie.x,p[1]-S.lie.z)-baseYaw())/D2R; while (q > 180) q -= 360; while (q < -180) q += 360; return Math.abs(q) > 100 ? 0 : clamp(Math.round(q*2)/2,-90,90); } return 0; }
+function laneAim(){ if (world && onTee() && !S.mPass){ const P = world.H.path[1]; let q = (Math.atan2(P[0],P[1])-baseYaw())/D2R; while (q > 180) q -= 360; while (q < -180) q += 360; if (Math.abs(q) <= 90) return Math.round(q*2)/2; }   // along the tee pad
+  const C = world && (LBX[world.H.custom] || world.H), L = C && C.lane; if (!L || S.mPass) return 0; for (const [[a,b],p] of L) if (S.lie.z >= a && S.lie.z < b){ let q = (Math.atan2(p[0]-S.lie.x,p[1]-S.lie.z)-baseYaw())/D2R; while (q > 180) q -= 360; while (q < -180) q += 360; return Math.abs(q) > 100 ? 0 : clamp(Math.round(q*2)/2,-90,90); } return 0; }
 function aimYaw(){ return baseYaw() + S.aimOff*D2R; }
 // a throw may go in any direction (round a bend, back out of the trees); a putt stays near the basket
 const PUTT_DIR = 45, dirMax = ()=>puttOn() ? PUTT_DIR : 180;
@@ -8905,21 +8909,22 @@ function handTwistWeight(){
 // ---- putting stance: the player already stands in it while aiming, and pulling the finger down loads the putt ----
 const PST = { t:PUTT_HOLD, w:0 };
 function puttPull(){ return drag && S.state==='aim' && S.set.style==='putt' ? sstep(0.05, 0.75, (S.puttM||0)/Math.max(1,distToBasket())) : 0; }
-function puttStance(dt){ const c = clipOf(clipName()), to = PUTT_HOLD + (PUTT_LOW-PUTT_HOLD)*puttPull(), v = to > PST.t ? 1.9 : 1.4; PST.t += clamp(to-PST.t, -v*dt, v*dt); const p = sampleClip(c, PST.t), a = S.idleT; p.py += 0.003*Math.sin(a*1.7); p.sp += 0.008*Math.sin(a*1.7); p.px += 0.005*Math.sin(a*0.7); p.hr += 0.006*Math.sin(a*0.7); return stanceMod(p, c, true); }
+const WT = ()=>S.state==='watch' && S.wt || null;   // what the watched player is doing
+function puttStance(dt){ const W = WT(), c = W ? CLIPS[W.clip] : clipOf(clipName()), to = PUTT_HOLD + (PUTT_LOW-PUTT_HOLD)*(W ? W.pull : puttPull()), v = to > PST.t ? 1.9 : 1.4; PST.t += clamp(to-PST.t, -v*dt, v*dt); const p = sampleClip(c, PST.t), a = S.idleT; p.py += 0.003*Math.sin(a*1.7); p.sp += 0.008*Math.sin(a*1.7); p.px += 0.005*Math.sin(a*0.7); p.hr += 0.006*Math.sin(a*0.7); return W ? p : stanceMod(p, c, true); }
 const RDY = { w:0 };
-function readyStance(dt){ const c = clipOf(clipName()), to = drag && S.state==='aim' ? sstep(0.03, 0.6, S.set.power) : 0, a = S.idleT; RDY.w += (to-RDY.w)*(1-Math.exp(-dt*7)); const p = sampleClip(c, 0), w = RDY.w, br = Math.sin(a*1.6), sh = Math.sin(a*0.8);
+function readyStance(dt){ const W = WT(), c = W ? CLIPS[W.clip] : clipOf(clipName()), to = W ? sstep(0.03, 0.6, W.pull) : drag && S.state==='aim' ? sstep(0.03, 0.6, S.set.power) : 0, a = S.idleT; RDY.w += (to-RDY.w)*(1-Math.exp(-dt*7)); const p = sampleClip(c, 0), w = RDY.w, br = Math.sin(a*1.6), sh = Math.sin(a*0.8);
   // athletic stance: soft knees, weight moving from foot to foot, the disc in both hands; pulling the finger sinks the body and winds it up a little
   p.py += -0.030 + 0.004*br - 0.055*w; p.hp += 0.06 + 0.13*w; p.sp += 0.05 + 0.010*br + 0.10*w; p.px += 0.018*sh; p.hr += 0.016*sh; p.sr -= 0.014*sh; p.pz -= 0.05*w; p.hy += 0.02*Math.sin(a*0.5) + 0.16*w; p.sy += 0.20*w; p.re += 0.05*br - 0.12*w;
   { const u = a % 9.5, g = (1-w)*(1-w), q = g*sstep(3.2,4.3,u)*(1-sstep(4.5,5.5,u)), d = g*sstep(6.6,7.1,u)*(1-sstep(8.0,8.6,u));   // practice reach-back, then a look at the disc
-    if (S.set.tech!=='fh'){ p.sy += 0.46*q; p.hy += 0.30*q; p.pz -= 0.05*q; p.px += 0.03*q; p.re -= 0.55*q; p.le -= 0.50*q; p.ra = [p.ra[0]+0.20*q, p.ra[1]+0.10*q, p.ra[2]+0.12*q]; } else { p.sy -= 0.34*q; p.hy -= 0.20*q; p.pz -= 0.05*q; }
+    if (W ? !W.fh : S.set.tech!=='fh'){ p.sy += 0.46*q; p.hy += 0.30*q; p.pz -= 0.05*q; p.px += 0.03*q; p.re -= 0.55*q; p.le -= 0.50*q; p.ra = [p.ra[0]+0.20*q, p.ra[1]+0.10*q, p.ra[2]+0.12*q]; } else { p.sy -= 0.34*q; p.hy -= 0.20*q; p.pz -= 0.05*q; }
     p.py -= 0.030*q; p.sp += 0.10*q; p.gw = 1-0.45*d; p.hdp += 0.30*d; p.re += 0.16*d*(0.5+0.5*Math.sin(a*5)); }
-  p.fl = [p.fl[0]+0.035, p.fl[1]-0.05, p.fl[2], p.fl[3]]; p.fr = [p.fr[0]-0.035, p.fr[1]+0.03, p.fr[2], p.fr[3]]; return stanceMod(p, c, true); }
+  p.fl = [p.fl[0]+0.035, p.fl[1]-0.05, p.fl[2], p.fl[3]]; p.fr = [p.fr[0]-0.035, p.fr[1]+0.03, p.fr[2], p.fr[3]]; return W ? p : stanceMod(p, c, true); }
 const MVT = { t:-1 };
 function mvTry(){ MVT.t = 0; }
 function mvPose(dt){ const c = CLIPS[moveOf(S.set.tech==='fh' ? 'forestand' : 'stand')], end = c.release+0.70; MVT.t += dt*0.88; const t = MVT.t; if (t > end+0.45 || drag){ MVT.t = -1; return null; }
   return blendPose(readyStance(dt), sampleClip(c, Math.min(t,end)), sstep(0,0.18,t)*(1-sstep(end-0.05,end+0.45,t))); }
-function stancePose(dt){ if (MVT.t >= 0){ if (S.state==='aim' && !S.remote && (S.set.style==='stand' || S.set.style==='xstep')){ const q = mvPose(dt||0); if (q) return q; } else MVT.t = -1; } return S.state!=='aim' || S.remote ? idlePose(S.idleT) : S.set.style==='putt' ? puttStance(dt||0) : (S._st = readyStance(dt||0)); }
-function puttTime(){ if (S.state==='aim') return S.set.style==='putt' && !S.remote ? PST.t : -1; return S.clip && S.clip.putt && ['throwing','flight','landed','holed','done','replay'].includes(S.state) ? S.clipT : -1; }
+function stancePose(dt){ if (MVT.t >= 0){ if (S.state==='aim' && !S.remote && (S.set.style==='stand' || S.set.style==='xstep')){ const q = mvPose(dt||0); if (q) return q; } else MVT.t = -1; } if (WT()) return S.wt.putt ? puttStance(dt||0) : readyStance(dt||0); return S.state!=='aim' || S.remote ? idlePose(S.idleT) : S.set.style==='putt' ? puttStance(dt||0) : (S._st = readyStance(dt||0)); }
+function puttTime(){ if (WT()) return S.wt.putt ? PST.t : -1; if (S.state==='aim') return S.set.style==='putt' && !S.remote ? PST.t : -1; return S.clip && S.clip.putt && ['throwing','flight','landed','holed','done','replay'].includes(S.state) ? S.clipT : -1; }
 const _qP = new THREE.Quaternion(), _mP = new THREE.Matrix4(), _qY = new THREE.Quaternion();
 function puttHandQ(t){ const A = puttAtt(t); _mP.set(A[0],A[1],A[2],0,A[3],A[4],A[5],0,A[6],A[7],A[8],0,0,0,0,1); _qP.setFromRotationMatrix(_mP); const w = sstep(PUTT_R-0.16, PUTT_R-0.02, t)*(1-sstep(PUTT_R, PUTT_R+0.1, t));
   if (w > 0) _qP.slerp(releaseAttitude().multiply(_qY.setFromAxisAngle(_yAx, evalTrack(PUTT_DISC.yaw,t)*D2R)), w); return _qP; }
@@ -9625,9 +9630,9 @@ function updSummary(){
   const ang = TILT_SPECIAL[st] ? (st==='roller' ? 'Kąt rolki' : 'Kąt dysku') : ANGLE_PL[S.set.angle] || '';
   const t1 = tech + STYLE_PL[st] + (st==='putt' && S.set.putt!=='std' ? ' ' + ({step:'step', jump:'jump'}[S.set.putt]) : '');
   const t2 = `${ang} ${$('tVal').textContent} · ${S.set.grip==='soft' ? 'miękki' : 'mocny'} · ↑${clamp(S.set.launch,LA_MIN,LA_MAX)|0}°`;
-  const sig = d.id + t1 + t2 + UI_MINI; if (sig === _sumSig) return; _sumSig = sig;
-  const sd = $('sumDisc'); sd.querySelector('.img').style.backgroundImage = `url(${discIconURL(d,128)})`; sd.querySelector('b').textContent = d.name; sd.querySelector('small').textContent = discNums(d);
-  const th = $('sumThrow'); th.querySelector('b').textContent = t1; th.querySelector('small').textContent = t2;
+  const sig = d.id + t1 + t2 + UI_MINI + relDeg(); if (sig === _sumSig) return; _sumSig = sig;
+  tiltMini(); const sd = $('sumDisc'); sd.querySelector('.img').style.backgroundImage = `url(${discIconURL(d,128)})`; sd.querySelector('b').textContent = d.name; sd.querySelector('small').textContent = discNums(d);
+  const th = $('sumThrow'); th.querySelector('b').textContent = t1; th.querySelector('small').textContent = UI_MINI ? d.name : t2;
   $('bar').classList.toggle('mini', UI_MINI); document.body.classList.toggle('setOpen', !UI_MINI); const tg = $('setTog'); tg.classList.toggle('open', !UI_MINI); tg.querySelector('.ic').textContent = UI_MINI ? '⚙' : '✕'; tg.querySelector('small').textContent = UI_MINI ? 'Ustaw' : 'Zwiń';
 }
 function setUiMini(v){ UI_MINI = v; if (v) secShow(''); try { localStorage.setItem('dg3d_ui', v ? 'mini' : 'open'); } catch(e){} _sumSig = ''; updSummary(); secUI(); updateHint(); if (!v){ S._stripAt = null; renderDiscStrip(); } }
@@ -9803,6 +9808,16 @@ function styleDefaults(v){
   else if (S.set.launch < 4 || S.set.launch > 22) S.set.launch = 11;
 }
 $('setTog').addEventListener('click', ()=>setUiMini(!UI_MINI));
+// one slider for the whole range: anhyzer on the left, flat in the middle, hyzer on the right
+const TM = 45; let mtDrag = false;
+function tiltMini(){ const e = $('sumTilt'), sp = TILT_SPECIAL[S.set.style], v = sp ? tiltVal() : relDeg(), f = sp ? (v-sp.min)/(sp.max-sp.min) : (v+TM)/(2*TM), t = sp ? v+'°' : (Math.abs(v) < 0.5 ? 'Płasko' : (v > 0 ? 'Hyzer ' : 'Anhyzer ')+Math.abs(v)+'°');
+  e.classList.toggle('one', !!sp); e.querySelector('u').style.left = clamp(f,0,1)*100+'%'; $('stV').textContent = t; $('stA').textContent = sp ? (S.set.style==='roller' ? 'Kąt rolki' : 'Kąt dysku') : v < -0.5 ? '' : 'Anhyzer'; $('stH').textContent = sp ? '' : v > 0.5 ? '' : 'Hyzer';
+  e.setAttribute('aria-valuemin', sp ? sp.min : -TM); e.setAttribute('aria-valuemax', sp ? sp.max : TM); e.setAttribute('aria-valuenow', v); e.setAttribute('aria-valuetext', t); }
+function setRel(v){ if (S.state!=='aim') return; if (TILT_SPECIAL[S.set.style]){ setTilt(v); return; } v = clamp(Math.round(v), -TM, TM); if (v===relDeg()) return; const a = Math.abs(v), k = a < 5 ? 'flat' : v > 0 ? 'hyzer' : 'anhyzer'; S.set.angle = k; if (!S.set.tilt) S.set.tilt = {}; S.set.tilt[k] = k==='flat' ? v : a; saveSet(); updateUI(); }
+const mtX = (x)=>{ const q = $('sumTilt').querySelector('.tk').getBoundingClientRect(), f = clamp((x-q.left)/q.width,0,1), sp = TILT_SPECIAL[S.set.style]; if (sp){ setRel(sp.min+f*(sp.max-sp.min)); return; } const v = (f*2-1)*TM; setRel(Math.abs(v) < 2.5 ? 0 : v); };
+$('sumTilt').addEventListener('pointerdown', e=>{ e.preventDefault(); mtDrag = true; mtX(e.clientX); });
+window.addEventListener('pointermove', e=>{ if (mtDrag) mtX(e.clientX); }); for (const n of ['pointerup','pointercancel']) window.addEventListener(n, ()=>{ mtDrag = false; });
+$('sumTilt').addEventListener('keydown', e=>{ const d = e.key==='ArrowRight' || e.key==='ArrowUp' ? 1 : e.key==='ArrowLeft' || e.key==='ArrowDown' ? -1 : 0; if (d){ e.preventDefault(); e.stopPropagation(); setRel((TILT_SPECIAL[S.set.style] ? tiltVal() : relDeg())+d); } });
 $('sumDisc').addEventListener('click', ()=>{ setUiMini(false); secShow('disc'); });
 $('sumThrow').addEventListener('click', ()=>{ setUiMini(false); secShow('throw'); });
 document.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('click', ()=>{
@@ -11990,7 +12005,7 @@ const RT = (()=>{
     const chat = ()=>{ const n = Object.keys(tree.chat||{}).filter(k=>!ids.has(k)).sort(); if (!n.length && !first) return; const add = n.map(k=>{ ids.add(k); const v = tree.chat[k]||{}; return { id:k, m:tidy(v.m, 140), n:cleanNick(v.n)||'Gracz', from:String(v.from), me:v.from===me(), t:v.t, old:first }; }).filter(v=>v.m); ch.push(...add); CHAT.add(add); };
     st = live(base, (t)=>{ if (!alive) return; tree = t; C.set(t.peers); chat(); first = false; fire('throw'); fire('state'); });
     const room = { code, peers:C.peers, onPeers:C.onPeers, presence:C.presence, connected:()=>st.ok(), log:()=>ch,
-      async emit(topic, data){ const b = { d:JSON.stringify(data), from:me(), t:TS }; for (let i=0;;i++){ try { await send('PUT', base+'/ev/'+topic, b); return; } catch(e){ if (i >= 5 || !alive || (topic==='state' && MP.G && MP.G.gid===data.gid && MP.G.seq > data.seq)) throw e; await new Promise(r=>setTimeout(r, 700*(i+1))); } } },
+      async emit(topic, data){ const b = { d:JSON.stringify(data), from:me(), t:TS }; for (let i=0;;i++){ try { await send('PUT', base+'/ev/'+topic, b); return; } catch(e){ if (i >= 5 || !alive || data.k==='aim' || (topic==='state' && MP.G && MP.G.gid===data.gid && MP.G.seq > data.seq)) throw e; await new Promise(r=>setTimeout(r, 700*(i+1))); } } },
       on(topic, f){ on[topic] = f; setTimeout(()=>{ if (alive) fire(topic); }, 0); return ()=>{ delete on[topic]; }; },
       say:(m)=>send('POST', base+'/chat', { m, n:myNick().slice(0,24), from:me(), t:TS }),
       async leave(end){ alive = false; st.close(); if (cur===room) cur = null; await C.stop(end); if (!end) send('DELETE', base).catch(()=>{}); } };
@@ -12186,9 +12201,9 @@ function setupMpHole(G){
 function activePlayer(G){ return G.players.find(p=>p.pid===G.turn) || null; }
 function startTurn(G){
   const p = activePlayer(G); if (!p) return;
-  S.remote = null; prand = Math.random; S.clip = null; S.tap = null;
+  S.remote = null; prand = Math.random; S.clip = null; S.tap = null; S.wt = null; MP.aimK = '';
   applyOutfit(Object.assign({}, p.outfit, { nick:p.nick }));
-  S.lie = { x:p.lie.x, z:p.lie.z }; S.strokes = p.strokes; S.aimOff = 0;
+  S.lie = { x:p.lie.x, z:p.lie.z }; S.strokes = p.strokes; S.aimOff = laneAim();
   const mine = p.pid === MP.pid;
   const d = distToBasket();
   if (mine){
@@ -12211,11 +12226,11 @@ function startTurn(G){
     if (MP.myTurnShown !== G.seq){ MP.myTurnShown = G.seq; toast(p.strokes===0 ? 'Twoja kolej na tee!' : 'Twoja kolej – jesteś najdalej od kosza'); }
   } else {
     // watch the active player at their lie
-    const y = baseYaw(); const back = releaseOffset('stand');
+    const y = aimYaw(); const back = releaseOffset('stand');
     rig.position.set(S.lie.x - Math.sin(y)*back, 0, S.lie.z - Math.cos(y)*back); rig.rotation.y = y; mirror.scale.x = p.hand==='R' ? 1 : -1; rig.updateMatrixWorld(true);
     resetBagSpot(S.lie.x, S.lie.z, y, p.hand);
     S.state = 'watch'; showPanel(false); hideCards(); applyPose(idlePose(0), aimTarget()); attachDiscToHand(); snapCamera(); updateUI();
-    $('mpTurn').innerHTML = `Rzuca: <b>${esc(p.nick)}</b><small>${p.strokes===0 ? 'z tee' : Math.round(d)+' m do kosza · najdalej od kosza'}</small>`; $('mpTurn').classList.remove('hide');
+    $('mpTurn').innerHTML = `Rzuca: <b>${esc(p.nick)}</b><small>${p.strokes===0 ? 'z tee' : Math.round(d)+' m do kosza · najdalej od kosza'}</small><small class="wtL"></small>`; $('mpTurn').classList.remove('hide'); if (MP.aimIn) onRemoteAim(MP.aimIn);
   }
 }
 function mpOnRelease(){
@@ -12224,10 +12239,28 @@ function mpOnRelease(){
   const seed = (hashStr(G.gid) ^ Math.imul(G.seq, 2654435761)) >>> 0;
   prand = mulberry(seed);
   const r6 = (v)=>Math.round(v*1e6)/1e6;
-  MP.room.emit('throw', { gid:G.gid, seq:G.seq, pid:MP.pid, clip:S.clip.name, rig:{ x:r6(rig.position.x), z:r6(rig.position.z), y:r6(rig.rotation.y) }, hand:S.set.hand, disc:S.set.disc, seed,
-    fl0:{ p:f.p.map(r6), v:f.v.map(r6), roll:r6(f.roll), pitch:r6(f.pitch), h:f.h, spinF:r6(f.spinF), mode:f.mode||null } }).catch(()=>{});
+  const M = MP.room, go = ()=>M.emit('throw', T).catch(()=>{}), T = { gid:G.gid, seq:G.seq, pid:MP.pid, clip:S.clip.name, rig:{ x:r6(rig.position.x), z:r6(rig.position.z), y:r6(rig.rotation.y) }, hand:S.set.hand, disc:S.set.disc, seed,
+    fl0:{ p:f.p.map(r6), v:f.v.map(r6), roll:r6(f.roll), pitch:r6(f.pitch), h:f.h, spinF:r6(f.spinF), mode:f.mode||null } };
+  if (MP.aimQ) Promise.race([MP.aimQ, new Promise(q=>setTimeout(q,1200))]).then(go); else go();   // the throw always goes out after the last look at the stance
+}
+// the stance of the player whose turn it is, sent when it changes (a few times a second at most); it travels in the throw channel, without a release state
+function mpAimTick(dt){
+  const G = MP.G; if (!MP.on || !G || !MP.room) return;
+  if (S.state==='watch'){ const W = S.wt; if (!W) return; const k = 1-Math.exp(-dt*7); let e = W.off-S.aimOff; while (e > 180) e -= 360; while (e < -180) e += 360; S.aimOff += e*k; const y = aimYaw(); W.x += (W.tx-W.x)*k; W.z += (W.tz-W.z)*k; rig.position.x = S.lie.x+W.x; rig.position.z = S.lie.z+W.z; rig.rotation.y = y; mirror.scale.x = W.hand==='L' ? -1 : 1; rig.updateMatrixWorld(true); return; }
+  if (S.state!=='aim' || G.phase!=='play' || G.turn!==MP.pid || MP.aimQ) return; const now = Date.now(); if (now-(MP.aimT||0) < (NET.viaDb ? 1500 : 350)) return;
+  const st = clipName(), c = clipOf(st), n2 = (v)=>Math.round(v*100)/100, pull = c.putt ? puttPull() : drag ? S.set.power : 0;
+  const d = { k:'aim', gid:G.gid, seq:G.seq, pid:MP.pid, st, clip:c.name, hand:S.set.hand, disc:S.set.disc, off:Math.round(S.aimOff), x:n2(rig.position.x-S.lie.x), z:n2(rig.position.z-S.lie.z), pull:Math.round(pull*5)/5 }, key = JSON.stringify(d);
+  if (key===MP.aimK) return; MP.aimK = key; MP.aimT = now; const q = MP.aimQ = MP.room.emit('throw', d).catch(()=>{ if (MP.aimK===key) MP.aimK = ''; }).finally(()=>{ if (MP.aimQ===q) MP.aimQ = null; });
+}
+function onRemoteAim(d){
+  MP.aimIn = d; const G = MP.G; if (!MP.on || !G || d.gid!==G.gid || d.seq!==G.seq || d.pid!==G.turn || d.pid===MP.pid || S.state!=='watch') return;
+  const own = (o,k)=>typeof k==='string' && Object.prototype.hasOwnProperty.call(o,k); if (!own(CLIPS,d.clip) || !own(STYLES,d.st) || !own(DISCS,d.disc) || ![d.off,d.x,d.z,d.pull].every(okNum) || Math.abs(d.off) > 360 || Math.hypot(d.x,d.z) > 8) return;
+  const W = S.wt, c = CLIPS[d.clip], snap = !W || W.clip!==d.clip || W.hand!==d.hand; if (snap){ PST.t = PUTT_HOLD; RDY.w = 0; } if (!W || W.disc!==d.disc) setDiscLook(d.disc);
+  S.wt = { clip:d.clip, st:d.st, hand:d.hand==='L'?'L':'R', disc:d.disc, putt:!!c.putt, fh:!STYLES[d.st].backhand, off:d.off, pull:clamp(d.pull,0,1), tx:d.x, tz:d.z, x:snap?d.x:W.x, z:snap?d.z:W.z };
+  const a = Math.abs(d.off), e = $('mpTurn').querySelector('.wtL'); if (e) e.innerHTML = `${STYLES[d.st].name} · ${S.wt.hand==='L'?'lewa':'prawa'} ręka<br>Celuje ${a < 3 ? 'prosto' : (a < 12 ? 'lekko ' : a > 40 ? 'mocno ' : '')+(d.off > 0 ? 'w lewo' : 'w prawo')}`;
 }
 function onRemoteThrow(d, m){
+  if (d && d.k==='aim'){ onRemoteAim(d); return; }
   const G = MP.G; if (!MP.on || !G || !d || d.gid!==G.gid || d.seq!==G.seq || d.pid!==G.turn) return;
   if (!CLIPS[d.clip] || !DISCS[d.disc] || !d.fl0 || !Array.isArray(d.fl0.p) || !Array.isArray(d.fl0.v) || d.fl0.p.length!==3 || d.fl0.v.length!==3) return;
   if (![...d.fl0.p, ...d.fl0.v, d.fl0.roll, d.fl0.pitch, d.fl0.spinF, d.rig&&d.rig.x, d.rig&&d.rig.z, d.rig&&d.rig.y, d.seed].every(okNum)) return;
@@ -12294,12 +12327,13 @@ function showMpHoleResult(G){
 }
 $('mpMenuBtn').addEventListener('click', ()=>{ leaveTable(); openMenu('main'); });
 function mpActiveTotal(){ const G = MP.G; if (!G) return 0; const p = activePlayer(G) || G.players.find(q=>q.pid===MP.pid); if (!p) return 0; const C = COURSES[G.course]; let s=0; G.list.forEach((h,i)=>{ if (p.scores[i]!=null) s += p.scores[i] - C.holes[h].par; }); return s; }
+function mpBoardAt(){ if (!MP.on) return; const H = innerHeight; let t = H; for (const e of [$('bar'), $('mpTurn'), $('landed'), $('holed')]) if (e && !e.classList.contains('hide')){ const q = e.getBoundingClientRect(); if (q.height > 4 && q.top > H*0.35) t = Math.min(t, q.top); } $('mpBoard').style.bottom = t < H ? Math.round(H-t+6)+'px' : ''; document.body.classList.toggle('aimOn', S.state==='aim'); }
 function renderMpBoard(){
   const G = MP.G; if (!MP.on || !G) return;
   const C = COURSES[G.course];
   const rel = (p)=>{ let s=0; G.list.forEach((h,i)=>{ if (p.scores[i]!=null) s += p.scores[i] - C.holes[h].par; }); return s; };
   const present = new Set((MP.room ? MP.room.peers() : []).map(peerId));
-  $('mpBoard').innerHTML = `<div class="lab" style="margin-bottom:3px">Dołek ${G.list[G.hi]+1} · ${G.hi+1}/${G.list.length}</div>` + G.players.map(p=>`<div class="r ${p.pid===G.turn&&G.phase==='play'?'turn':''} ${p.holed?'done':''}"><i style="background:${mpCol(p)}"></i><span>${esc(p.nick)}${p.pid===MP.pid?' •':''}${!present.has(p.pid)&&!p.gone?' ⚠':''}</span><em>${p.holed ? (p.scores[G.hi]??'') : p.strokes}</em><em style="opacity:.6;width:26px;text-align:right">${fmtScore(rel(p))}</em></div>`).join('');
+  $('mpBoard').innerHTML = G.players.map(p=>`<div class="r ${p.pid===G.turn&&G.phase==='play'?'turn':''} ${p.holed?'done':''}"><i style="background:${mpCol(p)}"></i><span>${esc(p.nick)}${p.pid===MP.pid?' •':''}${!present.has(p.pid)&&!p.gone?' ⚠':''}</span><em>${p.holed ? (p.scores[G.hi]??'') : p.strokes}</em><em style="opacity:.6;font-weight:700">${fmtScore(rel(p))}</em></div>`).join(''); $('mpBoard').classList.toggle('many', G.players.length > 3); mpBoardAt();
 }
 // other players' discs lying on the fairway
 const markers = new THREE.Group(); scene.add(markers);
@@ -12584,7 +12618,7 @@ let last = performance.now(), uiTick=0;
 let _vo = 0, _voT = 0, _voAt = 0;
 function updViewOffset(dt){
   const now = performance.now(), w = window.innerWidth, h = window.innerHeight;
-  if (now - _voAt > 200){ _voAt = now; const bar = $('bar');
+  if (now - _voAt > 200){ _voAt = now; mpBoardAt(); const bar = $('bar');
     if (!bar || bar.classList.contains('hide') || S.state==='replay') _voT = 0;
     else { const sb = $('setBox'), top = bar.getBoundingClientRect().top + (!UI_MINI && sb && sb.offsetHeight ? Math.max(0, sb.offsetHeight + (PANEL==='all' ? -78 : 6)) : 0), hb = document.querySelector('.hbtns'), tp = hb ? hb.getBoundingClientRect().bottom : 60; _voT = clamp(h/2 - (tp + top)/2, 0, h*0.3); } }
   _vo += (_voT - _vo)*Math.min(1, dt*4);
@@ -12604,7 +12638,7 @@ function frame(now){
   if (S.state==='replay'){
     replayUpdate(dt);
   } else if (S.state==='aim' || S.state==='watch'){
-    stTick(dt);
+    mpAimTick(dt); stTick(dt);
     applyPose(stancePose(dt), aimTarget()); attachDiscToHand();
   } else if (S.state==='prep'){
     prepUpdate(dt);
