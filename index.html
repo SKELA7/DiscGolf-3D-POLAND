@@ -830,7 +830,7 @@ body.uAll.setOpen:not(.peek) #toast{top:calc(env(safe-area-inset-top) + 64px)}bo
   </div>
   <div class="mScreen hide" id="m_rank">
     <div class="mHead"><button class="mBack">‹</button><h2>Ranking</h2></div>
-    <div class="segs" id="rkTabs"><button data-r="zlotow:full" class="on">Złotów · 12</button><button data-r="zlotow:f6">Złotów 1–6</button><button data-r="park:full">Park · 6</button><button data-r="miedzy:full">Międzybłocie · 18</button><button data-r="mp26:full">MP 2026</button></div>
+    <div class="segs" id="rkTabs"><button data-r="zlotow:full" class="on">Złotów · 12</button><button data-r="zlotow:f6">Złotów 1–6</button><button data-r="lubon:full">Luboń · 18</button><button data-r="mpz26:full">Złotów MP · 18</button><button data-r="park:full">Park · 6</button><button data-r="miedzy:full">Międzybłocie · 18</button><button data-r="mp26:full">MP 2026</button></div>
     <div class="mBody"><div id="rkList" class="list"></div><div class="cNote" id="rkNote"></div></div>
   </div>
 </div>
@@ -10911,7 +10911,7 @@ function dbRoom(db, base){
 // ---------------- ranking ----------------
 // each player (device) keeps one row in the shared 'scores' collection with their best rounds
 function rankId(){ let id = null; try { id = localStorage.getItem('dg3d_pid'); } catch(e){} if (!id || !/^[a-z0-9]{10,20}$/.test(id)){ id = (Date.now().toString(36) + Math.random().toString(36).slice(2,10)).replace(/[^a-z0-9]/g,'').slice(0,18); try { localStorage.setItem('dg3d_pid', id); } catch(e){} } return id; }
-const RANK_KEYS = { 'zlotow:full':'Złotów · 12 dołków', 'zlotow:f6':'Złotów · dołki 1–6', 'park:full':'Park Treningowy · 6 dołków', 'miedzy:full':'Międzybłocie · 18 dołków', 'mp26:full':'Międzybłocie · MP 2026 (Long)' };
+const RANK_KEYS = { 'lubon:full':'Luboń · 18 dołków', 'mpz26:full':'Złotów MP · 18 dołków', 'zlotow:full':'Złotów · 12 dołków', 'zlotow:f6':'Złotów · dołki 1–6', 'park:full':'Park Treningowy · 6 dołków', 'miedzy:full':'Międzybłocie · 18 dołków', 'mp26:full':'Międzybłocie · MP 2026 (Long)' };
 function rankKey(course, list){
   const n = COURSES[course].holes.length;
   if (list.length === n && list.every((h,i)=>h===i)) return course+':full';
@@ -10919,7 +10919,7 @@ function rankKey(course, list){
   return null;
 }
 async function submitRanking(course, list, strokes, aces){
-  if (COURSES[course].gen || COURSES[course].grow) return;   // temporary layouts will change, so they don't enter the shared ranking
+  if ((COURSES[course].gen || COURSES[course].grow) && !RANK_KEYS[course+':full']) return;   // temporary layouts will change, so they don't enter the shared ranking
   const key = rankKey(course, list); if (!key) return;
   const par = list.reduce((a,i)=>a+COURSES[course].holes[i].par,0);
   // local best too (works without the platform)
@@ -10934,6 +10934,8 @@ async function submitRanking(course, list, strokes, aces){
     await ref.set({ nick: myNick(), color: shirtCol(), best, rounds: (okNum(cur.rounds)?cur.rounds:0) + 1, aces: (okNum(cur.aces)?cur.aces:0) + (aces||0), updated: Date.now() });
   } catch(e){ /* read-only viewers or offline: keep the local record */ }
 }
+setTimeout(()=>{ let lb = {}; try { lb = JSON.parse(localStorage.getItem('dg3d_rank')||'{}')||{}; } catch(e){}
+  for (const c of ['lubon','mpz26']){ const L = COURSES[c].holes.map((h,i)=>i), b = CAR.best[c+':'+L.join(',')]; if (okNum(b) && b >= L.length && (lb[c+':full']==null || b < lb[c+':full'])) submitRanking(c, L, b, 0); } }, 600);   // rounds from before these courses counted
 let rkSel = 'zlotow:full';
 async function renderRank(){
   document.querySelectorAll('#rkTabs button').forEach(b=>b.classList.toggle('on', b.dataset.r===rkSel));
