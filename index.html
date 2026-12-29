@@ -623,6 +623,7 @@ body.ldg #hud,body.ldg #minimap,body.ldg #intro,body.ldg #bar,body.ldg #hgt{visi
 #rmGo,#rmPlay{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:2;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;transition:opacity .2s}#rmGo.hide,#rmPlay.hide{display:none}#rmGo .sd,#rmPlay .sd{pointer-events:auto;box-shadow:0 10px 22px rgba(0,0,0,.35)}#rmGo{width:min(70vw,290px)}#rmGo .sd.big{height:clamp(60px,9.4vh,76px);font-size:clamp(29px,4.700vh,37px)}#rmGo .sd.mdC{height:clamp(48px,7vh,56px);font-size:clamp(17px,2.600vh,20px)}@media (max-height:720px){#rmGo.two{gap:4px;bottom:calc(env(safe-area-inset-bottom) + 8px)}#rmGo.two .sd.big{height:52px;font-size:27px}#rmGo.two .sd.mdC{height:43px;font-size:16px}}#m_room.go #rmGo{opacity:0}#m_room.go #rmGo .sd{pointer-events:none}
 #rmPlay{width:min(86vw,400px)}#rmPlay::before{content:'';position:absolute;z-index:-1;left:-50vw;right:-50vw;top:-70px;bottom:-60px;background:linear-gradient(180deg,rgba(9,22,20,0),rgba(9,22,20,.82) 90px,rgba(9,22,20,.94))}#rmPlay .sd{height:clamp(46px,7.300vh,60px);font-size:clamp(16px,2.600vh,21px);animation:rmUp .34s var(--d,0s) cubic-bezier(.2,.8,.3,1) both}@keyframes rmUp{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){#rmPlay .sd{animation:none}}
 @media (orientation:landscape) and (max-height:560px){#rmGo{left:auto;right:16px;width:230px}#rmPlay{left:auto;right:16px;width:300px;gap:4px}#rmPlay .sd{height:13.500vh;font-size:15px}#rmPlay::before{display:none}#rmLogo{width:120px}}
+#cgWrap{position:fixed;inset:0;z-index:29;display:grid;align-items:end;justify-items:center;background:rgba(8,18,16,.62);padding:12px 12px calc(env(safe-area-inset-bottom) + 14px);overflow:auto}#cgWrap.hide{display:none}#cgBox{width:100%;max-width:460px;box-sizing:border-box;background:var(--cream);color:var(--ground);border-radius:20px;padding:18px 16px 16px;box-shadow:0 10px 28px rgba(0,0,0,.4)}#cgBox .hide{display:none}#cgBox h3{margin:0 0 4px;font:700 15px/1.2 Inter,sans-serif;color:var(--mu)}#cgN{font:800 32px/1.1 Pop,Inter,sans-serif;margin:0 0 10px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}#cgBox p{margin:0 0 10px;font-size:14px;line-height:1.45}#cgC{background:#fff;border-radius:12px;padding:13px 8px;margin:0 0 10px;text-align:center;font:700 clamp(17px,5.4vw,22px)/1.2 Pop,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;user-select:text;-webkit-user-select:text}#cgE{font-weight:600}#cgE:empty{display:none}#cgE b{font-weight:800}#cgI{width:100%;box-sizing:border-box;resize:none;border:2px solid rgba(13,42,33,.3);border-radius:12px;background:#fff;color:#12382c;padding:12px;font:600 18px/1.35 Inter,sans-serif;margin-bottom:8px;user-select:text;-webkit-user-select:text}#cgBox .btn{margin:0}#cgX{width:100%}#cgBox #cgS{margin:12px 0 0;font-size:13px;color:var(--mu)}#clCode{display:block;width:100%;min-height:44px;margin:6px 0 -6px;border:0;background:none;color:#fff6d8;font:700 15px/1 Inter,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}#clCode.hide{display:none}#rmSave{position:relative}#rmSave.new::after{content:'';position:absolute;right:1px;top:1px;width:12px;height:12px;border-radius:50%;background:#ffcd1a;box-shadow:0 0 0 2px #0c1818}
 #menu.wide .ptag{display:none}
 /* ready-made players */
 .pkP{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:2px 0 10px}.pkP button{border:0;border-radius:18px;background:#fff;color:var(--ground);padding:11px 12px;text-align:left;font-family:inherit;min-height:64px;box-shadow:0 0 0 0 #ffcd1a}.pkP button.on{background:#fff3c4;box-shadow:inset 0 0 0 3px #ffcd1a}.pkP b{display:block;font:700 15.500px/1.2 Pop,Inter,sans-serif}.pkP small{display:block;font:500 13px/1.3 Inter,system-ui,sans-serif;color:var(--mu);margin-top:3px}
@@ -727,6 +728,7 @@ body.uAll.setOpen:not(.peek) #toast{top:calc(env(safe-area-inset-top) + 64px)}bo
 <div id="landed" class="modal card hide"><div id="lTitle">Dysk leży</div><div id="lDist"></div><div id="lSub"></div><button class="btn hide" id="tapBtn">TAP-IN · WŁÓŻ DO KOSZA</button><button class="btn" id="walkBtn">PODEJDŹ DO DYSKU</button><button class="btn ghost hide" id="prevBtn">Rzuć z poprzedniego miejsca</button></div>
 <div id="holed" class="modal card hide"><div id="hoTitle">Par</div><div id="hoSub"></div><div id="hoTotal"></div><button class="btn" id="nextBtn">NASTĘPNY DOŁEK</button></div>
 <div id="scorecard" class="hide"><div id="scIn" class="card"><h2 id="scTitle">Karta wyników</h2><div id="scRes"></div><div id="scTable"><table><thead><tr><th>DOŁEK</th><th>DŁ.</th><th>PAR</th><th>RZUTY</th><th>+/–</th></tr></thead><tbody id="scBody"></tbody></table></div><div class="scBtns"><button class="btn ghost" id="scMenuBtn">Menu</button><button class="btn" id="againBtn">JESZCZE RAZ</button></div></div></div>
+<div id="cgWrap" class="hide"><div id="cgBox" role="dialog" aria-modal="true" aria-labelledby="cgT"><h3 id="cgT"></h3><div id="cgN"></div><p id="cgP"></p><div id="cgC"></div><textarea id="cgI" class="hide" rows="2" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-label="Kod gracza" placeholder="XXXX-XXXX-XXXX-XXXX"></textarea><p id="cgE" aria-live="polite"></p><div class="svR"><button class="btn" id="cgB1"></button><button class="btn ghost" id="cgB2"></button></div><button class="btn ghost" id="cgX">Zamknij</button><p id="cgS"></p></div></div>
 <div id="toast" class="card hide"></div>
 <div id="mpBoard" class="card hide"></div>
 <div id="mpTurn" class="card hide"></div>
@@ -743,7 +745,7 @@ body.uAll.setOpen:not(.peek) #toast{top:calc(env(safe-area-inset-top) + 64px)}bo
   <div class="mScreen hide" id="m_club">
     <div class="mHead"><button class="mBack" id="clBack">‹</button><div style="flex:1"><div class="steps" id="clStep">Krok 1 z 2</div><h2>Wybierz klub</h2></div></div>
     <div class="mBody" id="clBody"><label class="fld hide" id="clOwn"><input id="clOwnI" maxlength="28" autocomplete="off" spellcheck="false" aria-label="Nazwa klubu" placeholder="Nazwa Twojego klubu"></label><div class="clubL" id="clList"></div><div class="cNote">Nie ma Twojego klubu? Wybierz „Mojego klubu nie ma na liście”, wpisz nazwę i wgraj logo. Zostaje tylko na Twoim telefonie.</div></div>
-    <div class="mBottom"><button class="btn" id="clGo">DALEJ</button></div>
+    <div class="mBottom"><button class="btn" id="clGo">DALEJ</button><button id="clCode">Mam już kod gracza</button></div>
   </div>
   <div class="mScreen hide" id="m_map"><canvas id="plMap" aria-label="Mapa Polski z polami disc golfa"></canvas>
     <div class="mapTop"><button class="mBack" aria-label="Zmień tryb gry">‹</button><button class="pChip" id="mapMe"></button><button class="mBtn" id="mapList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span id="mapListT">Lista</span></button></div>
@@ -796,7 +798,7 @@ body.uAll.setOpen:not(.peek) #toast{top:calc(env(safe-area-inset-top) + 64px)}bo
   </div>
   <div class="mScreen hide go" id="m_room">
     <div id="rmTap"></div>
-    <div class="mHead"><button class="mBack">‹</button><h2 id="rmT"></h2><div id="rmLogo"></div><button id="rmMe" aria-label="Zawodnik"><i></i><b></b></button><button id="rmSave" aria-label="Zapis gry" title="Zapis gry"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></button></div>
+    <div class="mHead"><button class="mBack">‹</button><h2 id="rmT"></h2><div id="rmLogo"></div><button id="rmMe" aria-label="Zawodnik"><i></i><b></b></button><button id="rmSave" aria-label="ID gracza i zapis" title="ID gracza i zapis"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></button></div>
     <div id="rmGo"></div><div id="rmPlay" class="hide"></div>
     <div id="rmTro" class="hide"></div>
     <div id="svBox" class="hide" role="dialog" aria-labelledby="svT"><h3 id="svT">Zapis gry</h3><p id="svP"></p><textarea id="svA" rows="4" spellcheck="false" autocomplete="off" aria-label="Kod zapisu"></textarea><p id="svE" aria-live="polite"></p><div class="svR"><button class="btn" id="svC">Kopiuj kod</button><button class="btn ghost" id="svL">Wczytaj kod</button></div><button class="btn ghost" id="svX">Zamknij</button></div>
@@ -10643,7 +10645,7 @@ async function submitRanking(course, list, strokes, aces){
   const par = list.reduce((a,i)=>a+COURSES[course].holes[i].par,0);
   // local best too (works without the platform)
   try { const lb = JSON.parse(localStorage.getItem('dg3d_rank')||'{}'); if (lb[key]==null || strokes < lb[key]) { lb[key] = strokes; localStorage.setItem('dg3d_rank', JSON.stringify(lb)); } } catch(e){}
-  await netReady; if (!NET.db) return;
+  CLOUD.rank(); return;
   try {
     const ref = NET.db.doc('scores/' + rankId()); const snap = await ref.get();
     const cur = snap.exists ? JSON.parse(JSON.stringify(snap.data())) : {};
@@ -10662,19 +10664,19 @@ async function renderRank(){
   let local = {}; try { local = JSON.parse(localStorage.getItem('dg3d_rank')||'{}'); } catch(e){}
   const [course] = rkSel.split(':'); const C = COURSES[course];
   const par = rkSel.endsWith('f6') ? C.holes.slice(0,6).reduce((a,h)=>a+h.par,0) : C.holes.reduce((a,h)=>a+h.par,0);
-  if (!NET.db){
+  if (!CLOUD.on()){
     list.innerHTML = local[rkSel]!=null ? rowHTML(1, myNick(), shirtCol(), local[rkSel], par, true, 'Twój rekord (na tym urządzeniu)') : '<div class="li empty">Brak wyników – ukończ pełną rundę</div>';
-    note.textContent = 'Widzisz swój rekord z tego urządzenia. Wspólnego rankingu nie ma jeszcze w tej wersji gry.'; return;
+    note.textContent = 'Brak internetu. Widzisz swój rekord z tego urządzenia.'; return;
   }
   let done = false; const tmr = setTimeout(()=>{ if (!done) note.textContent = 'Nie udało się jeszcze połączyć z rankingiem…'; }, 10000);
   try {
-    const snap = await NET.db.collection('scores').limit(500).get(); done = true; clearTimeout(tmr);
+    const snap = await CLOUD.top(rkSel); done = true; clearTimeout(tmr);
     const rows = [];
     snap.docs.forEach(d=>{ const v = d.data() || {}; const b = v.best && v.best[rkSel]; if (b && okNum(b.s)) rows.push({ id:d.id, nick: cleanNick(v.nick)||'Gracz', color: isHex(v.color)?v.color:'#888', s:b.s, t:b.t||0, rounds: okNum(v.rounds)?v.rounds:0 }); });
     rows.sort((a,b)=>a.s-b.s || a.t-b.t);
-    list.innerHTML = rows.length ? rows.slice(0,50).map((r,i)=>rowHTML(i+1, r.nick, r.color, r.s, par, r.id===rankId(), `${r.rounds} ${r.rounds===1?'runda':'rund'}`)).join('') : '<div class="li empty">Nikt jeszcze nie ukończył tej rundy</div>';
+    list.innerHTML = rows.length ? rows.slice(0,50).map((r,i)=>rowHTML(i+1, r.nick, r.color, r.s, par, r.id===CLOUD.pid, `${r.rounds} ${r.rounds===1?'runda':'rund'}`)).join('') : '<div class="li empty">Nikt jeszcze nie ukończył tej rundy</div>';
     note.textContent = 'Liczy się najlepsza pełna runda każdego gracza.';
-  } catch(e){ done = true; clearTimeout(tmr); list.innerHTML = '<div class="li empty">Ranking chwilowo niedostępny</div>'; }
+  } catch(e){ done = true; clearTimeout(tmr); list.innerHTML = local[rkSel]!=null ? rowHTML(1, myNick(), shirtCol(), local[rkSel], par, true, 'Twój rekord (na tym urządzeniu)') : '<div class="li empty">Ranking chwilowo niedostępny</div>'; note.textContent = 'Nie udało się połączyć ze wspólnym rankingiem. Spróbuj za chwilę.'; }
 }
 function rowHTML(pos, nick, color, s, par, me, sub){
   return `<div class="li ${me?'me':''}"><span class="pos">${pos}</span><i class="dot" style="background:${color}"></i><span class="n"><b>${esc(nick)}${me?' (Ty)':''}</b><small>${esc(sub||'')}</small></span><span class="v">${s} <small style="font-size:11px;color:var(--mu)">${fmtScore(s-par)}</small></span></div>`;
@@ -10965,7 +10967,7 @@ async function logoTwin(u, id){ const a = await logoHash(u); if (!a) return null
 function dropLogo(id){ if (BASE_LOGO[id]) LOGO[id] = ''; else delete LOGO[id]; try { localStorage.setItem('dg3d_logos', JSON.stringify(LOGO)); } catch(e){} }
 let clubPick = PROF.club;
 function renderClub(){
-  $('clStep').classList.toggle('hide', PROF.done); $('clBack').classList.toggle('hide', !PROF.done);
+  $('clStep').classList.toggle('hide', PROF.done); $('clCode').classList.toggle('hide', PROF.done); $('clBack').classList.toggle('hide', !PROF.done);
   const row = (id,c,sub)=>`<button class="club ${clubPick===id?'on':''}" data-id="${id}">${crest(c)}<span><b>${esc(c.name)}</b><small>${esc(sub)}</small></span>${clubPick===id?'<em>✓</em>':''}</button>`;
   const vs = [...new Set(CLUBS.map(c=>c.v))], cap = (v)=>v[0].toUpperCase()+v.slice(1), nL = CLUBS.filter(c=>LOGO[c.id]).length;
   $('clList').innerHTML = `<div class="clJ">${vs.map(v=>`<button data-v="${v}">${cap(v)} ${CLUBS.filter(c=>c.v===v).length}</button>`).join('')}</div><button class="clB hide" id="clVid"><b>Wczytaj loga z nagrania</b><small>${nL?`Masz loga ${nL} z ${CLUBS.length} klubów`:'Wybierz filmik z listą klubów, a gra znajdzie wszystkie loga naraz'}</small></button><div class="clM${nL===CLUBS.length?' hide':''}"><button id="clAll">Dodaj ze zrzutów ekranu</button>${nL?'<button id="clNo">Usuń wszystkie loga</button>':''}</div>` + vs.map(v=>`<div class="voi" data-vh="${v}">${cap(v)}</div>`+CLUBS.filter(c=>c.v===v).map(c=>row(c.id,c,clubPlace(c))).join('')).join('') + '<div class="voi">Inne</div>' + row('own',{name:'Mojego klubu nie ma na liście',ini:'+',c1:'#7a5cc0',c2:'#22302a'},'Wpiszesz jego nazwę') + row('none',{name:'Gram bez klubu',ini:'',c1:'#5f6f66',c2:'#22302a'},'Klub wybierzesz później w profilu');
@@ -11445,16 +11447,89 @@ const SAVE = (()=>{
   const about = (o)=>{ let c = {}, i = {}; try { c = JSON.parse(o.career||'{}')||{}; } catch(e){} try { i = JSON.parse(o.inv||'{}')||{}; } catch(e){} return `${Math.max(0,i.coins|0)} monet, ${Object.keys(i.own||{}).length} dysków, ${Object.keys(c.done||{}).length} medali z Kariery`; };
   let mode = 0, got = null; const say = (t)=>{ $('svE').textContent = t; };
   function ui(m){ mode = m; got = null; say(''); $('svA').readOnly = !m; $('svA').value = m ? '' : make(); $('svA').placeholder = m ? 'Wklej tutaj kod zapisu' : ''; $('svP').textContent = m ? 'Wklej kod skopiowany w innej wersji gry.' : 'Ten kod przenosi postęp do innej wersji gry: monety, dyski, medale, wygląd i rekordy. Skopiuj go tutaj, a w nowej wersji wybierz „Wczytaj kod”.'; $('svC').classList.toggle('hide', !!m); $('svL').textContent = m ? 'Wczytaj' : 'Wczytaj kod'; $('svL').classList.toggle('ghost', !m); if (m) $('svA').focus(); }
-  $('rmSave').addEventListener('click', ()=>{ $('svBox').classList.remove('hide'); $('m_room').classList.add('go'); ui(0); });
   $('svX').addEventListener('click', close); function close(){ if ($('svBox').classList.contains('hide')) return false; $('svBox').classList.add('hide'); $('m_room').classList.remove('go'); return true; }
   $('svC').addEventListener('click', async ()=>{ const t = $('svA'); let ok = false; try { await navigator.clipboard.writeText(t.value); ok = true; } catch(e){ t.focus(); t.select(); try { ok = document.execCommand('copy'); } catch(_){} } say(ok ? 'Skopiowane' : 'Przytrzymaj kod palcem i wybierz „Kopiuj”'); });
   $('svA').addEventListener('input', ()=>{ got = null; if (mode){ $('svL').textContent = 'Wczytaj'; say(''); } });
   $('svL').addEventListener('click', ()=>{ if (!mode){ ui(1); return; } if (got){ try { for (const k of KEYS) if (got[k]!=null) localStorage.setItem('dg3d_'+k, got[k]); else localStorage.removeItem('dg3d_'+k); } catch(e){ say('Telefon nie pozwolił zapisać danych'); return; } location.reload(); return; }
     const o = read($('svA').value); if (!o){ say('To nie jest pełny kod zapisu. Skopiuj go jeszcze raz w całości.'); return; } got = o; say(`W kodzie: ${about(o)}. Obecny postęp w tej wersji zostanie zastąpiony.`); $('svL').textContent = 'Zastąp i wczytaj'; });
-  return { make, read, close };
+  return { make, read, close, KEYS };
+})();
+
+// ---------------- the player's account: a public ID, a secret code and the progress kept in the cloud (Firestore over plain web requests) ----------------
+const CLOUD = (()=>{
+  const ROOT = 'projects/discgolf-3d-poland/databases/(default)/documents', URL0 = 'https://firestore.googleapis.com/v1/' + ROOT;
+  const KEYS = SAVE.KEYS, CORE = ['career','inv','comp','outfit','club','rank','slots','start','lub','run'], LOCAL = ['ui','panel','cam'], ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const can = !!(window.crypto && crypto.subtle && window.fetch && window.TextEncoder), ls = (k)=>{ try { return localStorage.getItem('dg3d_'+k); } catch(e){ return null; } };
+  let st = {}; try { st = JSON.parse(ls('cloud')||'{}')||{}; } catch(e){} const keep = ()=>{ try { localStorage.setItem('dg3d_cloud', JSON.stringify(st)); } catch(e){} };
+  let id = null, busy = false, last = 0, wait = 0, lastGet = 0, fail = '', pend = null, off = false, mode = '', got = null;
+  const hex = async(t)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))), b=>b.toString(16).padStart(2,'0')).join('');
+  const sum = (t)=>{ let a = 0xdeadbeef, b = 0x41c6ce57; for (let i=0;i<t.length;i++){ const c = t.charCodeAt(i); a = Math.imul(a^c, 2654435761); b = Math.imul(b^c, 1597334677); } return (a>>>0).toString(36)+(b>>>0).toString(36); };
+  const norm = (t)=>String(t||'').toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/[^0-9A-Z]/g,''), good = (c)=>c.length===16 && [...c].every(x=>ABC.includes(x)), pretty = (c)=>c.replace(/(.{4})(?=.)/g,'$1-');
+  const snap = ()=>{ const o = {}; for (const k of KEYS){ const v = ls(k); if (v!=null) o[k] = v; } return o; }, core = (o, no)=>sum(JSON.stringify(CORE.filter(k=>k!==no).map(k=>o[k]||'')));
+  const names = async(c)=>{ const k = await hex('dg3d rank '+c); return { code:c, save:await hex('dg3d save '+c), k, pid:await hex(k) }; };
+  const pub = (pid, nick)=>(String(nick||'').toUpperCase().replace(/[^\p{L}\p{N}]/gu,'').slice(0,12)||'GRACZ')+'-'+(parseInt(pid.slice(0,8),16)%9000+1000);
+  const enc = (v)=>typeof v==='string' ? { stringValue:v } : typeof v==='number' ? { integerValue:String(Math.round(v)) } : { mapValue:{ fields:Object.fromEntries(Object.entries(v).map(([k,q])=>[k,enc(q)])) } };
+  const dec = (v)=>!v ? null : 'stringValue' in v ? v.stringValue : 'integerValue' in v ? +v.integerValue : 'doubleValue' in v ? +v.doubleValue : v.mapValue ? Object.fromEntries(Object.entries(v.mapValue.fields||{}).map(([k,q])=>[k,dec(q)])) : null;
+  const doc = (path, o, pre)=>({ update:{ name:ROOT+'/'+path, fields:enc(o).mapValue.fields }, ...(pre?{ currentDocument:pre }:{}) });
+  async function ask(url, body, end){ const s = body ? JSON.stringify(body) : null, ac = new AbortController(), tm = setTimeout(()=>ac.abort(), 20000);
+    try { const r = await fetch(url, { method:s?'POST':'GET', cache:'no-store', signal:ac.signal, ...(s?{ headers:{ 'Content-Type':'application/json' }, body:s, keepalive:!!end && s.length < 60000 }:{}) }); let j = null; try { j = await r.json(); } catch(e){} return { ok:r.ok, s:r.status, j }; } catch(e){ return { ok:false, s:0, j:null }; } finally { clearTimeout(tm); } }
+  const get = async(path)=>{ const r = await ask(URL0+'/'+path); return r.ok && r.j && r.j.fields ? { d:dec({ mapValue:r.j }), u:r.j.updateTime } : { none:r.s===404, s:r.s }; };
+  const parse = (r)=>{ try { const o = JSON.parse(r.d.d), out = {}; for (const k of KEYS) if (typeof o[k]==='string') out[k] = o[k]; return Object.keys(out).length ? out : null; } catch(e){ return null; } };
+  const slow = (s)=>{ fail = s===0 ? 'net' : 'srv'; wait = Date.now() + (s===0 ? 30000 : s===429 ? 900000 : 180000); };
+  const inMenu = ()=>!$('menu').classList.contains('hide') && !MP.room;
+  async function me(){ if (!can) return null; if (!st.k || !good(st.k)){ if (!PROF.done) return null; const b = crypto.getRandomValues(new Uint8Array(16)); st = { k:Array.from(b, x=>ABC[x&31]).join(''), nw:1 }; keep(); badge(); } if (!id || id.code!==st.k) id = await names(st.k); return id; }
+  function put(o, all){ for (const k of KEYS){ if (!all && LOCAL.includes(k) && ls(k)!=null) continue; if (o[k]!=null) localStorage.setItem('dg3d_'+k, o[k]); else localStorage.removeItem('dg3d_'+k); } }
+  function take(r, o, code){ off = true; try { put(o); st = Object.assign(code ? { k:code } : st, { u:r.u, h:core(o), al:[], t:Date.now() }); keep(); location.reload(); } catch(e){ off = false; toast('Telefon nie pozwolił zapisać danych'); } }
+  // look at the cloud first: another phone may have played on with this player
+  async function look(){ const m = await me(); if (!m) return false; const r = await get('saves/'+m.save); if (r.none){ st.u = ''; st.h = ''; keep(); lastGet = Date.now(); return true; } if (!r.u){ slow(r.s); return false; }
+    lastGet = Date.now(); if (r.u===st.u) return true; const o = parse(r), c = snap(), lc = core(c); if (!o){ st.u = r.u; st.h = ''; keep(); return true; } const rc = core(o);
+    if (rc===lc || (st.al||[]).includes(rc)){ st.u = r.u; st.h = rc; st.t = Date.now(); keep(); return true; }
+    pend = { r, o, same:lc===st.h }; settle(); return false; }
+  function settle(){ if (!pend || off || !inMenu()) return; if (pend.same && core(snap())===st.h){ take(pend.r, pend.o); return; } if (mode!=='pick') open('pick'); }
+  async function push(end, again){ const m = await me(); if (!m || off || pend) return; const o = snap(), h = core(o); if (h===st.h) return; const d = JSON.stringify(o); if (d.length >= 300000){ fail = 'srv'; return; }
+    st.al = [...(st.al||[]).filter(x=>x!==h).slice(-7), h]; keep(); last = Date.now(); const r = await ask(URL0+':commit', { writes:[doc('saves/'+m.save, { d, t:Date.now(), id:pub(m.pid, OUT.nick) }, st.u ? { updateTime:st.u } : { exists:false })] }, end);
+    if (r.ok){ st.u = r.j && r.j.writeResults && r.j.writeResults[0].updateTime || r.j && r.j.commitTime || st.u; st.h = h; st.t = Date.now(); fail = ''; keep(); return; }
+    const why = r.j && r.j.error && r.j.error.status || ''; if (r.s===409 || r.s===404 || why==='FAILED_PRECONDITION'){ if (await look()){ wait = 0; if (!again) await push(end, true); } } else slow(r.s); }
+  // best full rounds for the shared ranking; the proof document shows that the writer knows the player's secret
+  async function rankSend(){ const m = await me(); let lb = {}; try { lb = JSON.parse(ls('rank')||'{}')||{}; } catch(e){} if (!m || off || !(st.rr > 0 || st.rs!==sum(ls('rank')||'')) || !Object.keys(lb).length) return; const r = await get('rank/'+m.pid); if (!r.u && !r.none){ slow(r.s); return; }
+    const c = r.d||{}, b = {}, t = Math.max(Date.now(), (c.t||0)+1), n = st.rr|0, s0 = sum(ls('rank')||''); for (const k in c.b||{}) if (c.b[k] && okNum(c.b[k].s)) b[k] = { s:c.b[k].s, t:c.b[k].t||t }; for (const k in lb) if (okNum(lb[k]) && (!b[k] || lb[k] < b[k].s)) b[k] = { s:lb[k], t };
+    const club = PROF.club==='own' ? PROF.own : PROF.club && PROF.club!=='none' ? (CLUBS.find(q=>q.id===PROF.club)||{}).name : '';
+    const w = await ask(URL0+':commit', { writes:[doc('proof/'+m.pid, { k:m.k, t }), doc('rank/'+m.pid, { n:myNick().slice(0,24), c:shirtCol(), cl:String(club||'').slice(0,40), id:pub(m.pid, OUT.nick), b, r:Math.max(1, (c.r|0)+n), t })] });
+    if (w.ok){ st.rr = Math.max(0, (st.rr|0)-n); st.rs = s0; keep(); top.at = 0; } else slow(w.s); }
+  async function top(key){ if (top.key===key && Date.now()-top.at < 30000) return top.v; const r = await ask(URL0+':runQuery', { structuredQuery:{ from:[{ collectionId:'rank' }], orderBy:[{ field:{ fieldPath:'b.`'+key+'`.s' }, direction:'ASCENDING' }], limit:50 } }); if (!r.ok || !Array.isArray(r.j)) throw new Error('rank '+r.s);
+    top.v = { docs:r.j.filter(q=>q.document).map(q=>{ const v = dec({ mapValue:q.document }); return { id:q.document.name.split('/').pop(), data:()=>({ nick:v.n, color:v.c, rounds:v.r, best:v.b, club:v.cl }) }; }) }; top.key = key; top.at = Date.now(); return top.v; }
+  async function step(now, end){ if (!can || busy || off || (!now && Date.now() < wait)) return; busy = true; try { settle(); if (!pend && await me()){ if (lastGet || await look()){ await push(end); if (!end && !pend) await rankSend(); } } } catch(e){} finally { busy = false; if (mode==='me') paint(); } }
+  const tick = ()=>{ if (document.hidden || off) return; settle(); if (!lastGet){ step(); return; } const c = snap(), d = Date.now()-last; if (core(c)!==st.h && d > (st.h7!==core(c,'run') ? 20000 : 90000)){ st.h7 = core(c,'run'); step(); } else if (st.rr > 0) step(); };
+  setInterval(tick, 10000); setTimeout(()=>step(), 900); addEventListener('online', ()=>{ wait = 0; step(); });
+  document.addEventListener('visibilitychange', ()=>{ if (document.hidden) step(true, true); else if (Date.now()-lastGet > 120000 && inMenu()){ lastGet = 0; step(true); } });
+  // ---- the card with the player's ID ----
+  const say = (t)=>{ $('cgE').textContent = t||''; }, B = (i)=>$('cgB'+i), badge = ()=>$('rmSave').classList.toggle('new', !!st.nw);
+  const about = (o)=>{ let c = {}, i = {}, f = {}; try { c = JSON.parse(o.career||'{}')||{}; } catch(e){} try { i = JSON.parse(o.inv||'{}')||{}; } catch(e){} try { f = JSON.parse(o.outfit||'{}')||{}; } catch(e){} return `${cleanNick(f.nick)||'Gracz'}, monety: ${Math.max(0,i.coins|0)}, dyski: ${Object.keys(i.own||{}).length}, medale: ${Object.keys(c.done||{}).length}`; };
+  const when = (t)=>{ const d = new Date(t), n = new Date(), h = d.toLocaleTimeString('pl-PL',{ hour:'2-digit', minute:'2-digit' }); return d.toDateString()===n.toDateString() ? 'dzisiaj o '+h : d.toLocaleDateString('pl-PL',{ day:'numeric', month:'long' })+' o '+h; };
+  function open(m){ mode = m; got = null; $('cgWrap').classList.remove('hide'); say(''); paint(); if (m==='in'){ $('cgI').value = ''; $('cgI').focus(); } else B(1).focus({ preventScroll:true }); }
+  function close(){ if (!mode || mode==='pick') return !!mode; mode = ''; $('cgWrap').classList.add('hide'); return true; }
+  async function paint(){ const me1 = mode==='me', inn = mode==='in', pk = mode==='pick'; $('cgN').classList.toggle('hide', !me1); $('cgC').classList.toggle('hide', !me1); $('cgS').classList.toggle('hide', !me1); $('cgI').classList.toggle('hide', !inn); $('cgX').classList.toggle('hide', pk);
+    $('cgT').textContent = me1 ? 'Twoje ID gracza' : inn ? 'Wczytaj swojego gracza' : 'Który zapis zostawić?'; $('cgX').textContent = inn && PROF.done ? 'Wróć' : 'Zamknij';
+    if (inn){ $('cgP').textContent = 'Wpisz tajny kod gracza z drugiego telefonu. Możesz też wkleić dawny, długi kod zapisu.'; B(1).textContent = got ? 'Wczytaj tego gracza' : 'Szukaj'; B(2).classList.add('hide'); return; }
+    B(2).classList.remove('hide');
+    if (pk){ $('cgP').textContent = 'Na innym telefonie grano dalej tym samym graczem, a tutaj też jest postęp, którego nie ma w chmurze. Zostanie tylko jeden zapis.'; say(''); $('cgE').innerHTML = `<b>W chmurze</b> (${esc(when(+pend.r.d.t||Date.now()))}): ${esc(about(pend.o))}<br><b>Na tym telefonie</b>: ${esc(about(snap()))}`; B(1).textContent = 'Chmura'; B(2).textContent = 'Ten telefon'; return; }
+    const m = await me(); if (mode!=='me') return; if (!m){ $('cgP').textContent = 'Zapis w chmurze nie działa w tej przeglądarce. Postęp zostaje na tym telefonie.'; $('cgN').textContent = myNick(); $('cgC').textContent = ''; $('cgS').textContent = ''; B(1).classList.add('hide'); return; }
+    $('cgN').textContent = pub(m.pid, OUT.nick); $('cgC').textContent = pretty(st.k); $('cgP').textContent = 'Postęp zapisuje się sam. Żeby grać tym graczem na innym telefonie, wpisz tam ten tajny kod:'; B(1).textContent = 'Kopiuj kod'; B(2).textContent = 'Wpisz kod';
+    const ok = core(snap())===st.h; $('cgS').textContent = (fail==='net' ? 'Brak internetu. Zapis jest na tym telefonie i wyśle się sam.' : fail ? 'Chmura chwilowo nie odpowiada. Zapis jest na tym telefonie i wyśle się sam.' : ok ? 'Zapisano w chmurze '+when(st.t)+'.' : 'Zapisywanie w chmurze…')+' Zachowaj kod w bezpiecznym miejscu i nikomu go nie pokazuj.'; }
+  async function find(){ const raw = $('cgI').value.trim(); if (got){ if (got.old){ off = true; try { put(got.old, true); location.reload(); } catch(e){ off = false; say('Telefon nie pozwolił zapisać danych'); } return; } take(got.r, got.o, got.code); return; }
+    if (/^DG3D/i.test(raw)){ const o = SAVE.read(raw); if (!o){ say('To nie jest pełny kod zapisu. Skopiuj go jeszcze raz w całości.'); return; } got = { old:o }; say(`W kodzie: ${about(o)}. Zastąpi to obecny postęp na tym telefonie.`); paint(); return; }
+    const c = norm(raw); if (!good(c)){ say('Kod ma 16 liter i cyfr, na przykład 7KQM-2XRD-9HTA-C4VW.'); return; } if (c===st.k){ say('Ten gracz jest już na tym telefonie.'); return; } if (!can){ say('Ta przeglądarka nie obsługuje zapisu w chmurze.'); return; }
+    say('Szukam…'); B(1).disabled = true; const n = await names(c), r = await get('saves/'+n.save); B(1).disabled = false; if (mode!=='in' || norm($('cgI').value)!==c) return; if (r.none){ say('Nie ma gracza z takim kodem. Sprawdź, czy wszystkie znaki się zgadzają.'); return; } const o = r.u && parse(r); if (!o){ say('Nie udało się połączyć z chmurą. Spróbuj za chwilę.'); return; }
+    got = { r, o, code:c }; say(`Znaleziono: ${about(o)}.`+(PROF.done && st.k ? ` Zastąpi to obecnego gracza. Jeśli chcesz do niego wrócić, zapisz jego kod: ${pretty(st.k)}` : '')); paint(); }
+  $('rmSave').addEventListener('click', ()=>{ if (st.nw){ delete st.nw; keep(); badge(); } open('me'); step(true); }); $('clCode').addEventListener('click', ()=>open('in'));
+  $('cgX').addEventListener('click', ()=>{ if (mode==='in' && PROF.done) open('me'); else close(); }); $('cgWrap').addEventListener('click', (e)=>{ if (e.target===$('cgWrap')) close(); }); $('cgI').addEventListener('input', ()=>{ if (got){ got = null; paint(); } say(''); }); $('cgI').addEventListener('keydown', (e)=>{ e.stopPropagation(); if (e.key==='Enter'){ e.preventDefault(); find(); } });
+  B(1).addEventListener('click', async()=>{ if (mode==='in'){ find(); return; } if (mode==='pick'){ take(pend.r, pend.o); return; } const t = pretty(st.k||''); let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch(e){} say(ok ? 'Skopiowane' : 'Przytrzymaj kod palcem i wybierz „Kopiuj”'); });
+  B(2).addEventListener('click', ()=>{ if (mode==='pick'){ st.u = pend.r.u; st.h = ''; keep(); pend = null; mode = ''; $('cgWrap').classList.add('hide'); step(true); return; } open('in'); });
+  badge(); if (st.k) me();
+  return { close, top, step, get pid(){ return id && id.pid; }, on:()=>can && navigator.onLine!==false, rank(){ st.rr = (st.rr|0)+1; keep(); step(true); } };
 })();
 // the back button of the phone in the app: closes what is on top, one step at a time; false = nothing left to close
-window.dgBack = ()=>{ const vis = (e)=>e && !e.classList.contains('hide'); if (!$('dSheet').classList.contains('hide')){ closeDisc(); return true; } if (S.roomOn && SAVE.close()) return true; if (vis($('menu'))){ const m = document.querySelector('.mScreen:not(.hide)'); if (m && m.id==='m_room') return ROOM.back(); const b = m && m.querySelector('.mBack'); if (b){ b.click(); return true; } return false; } if (vis($('pause'))){ $('psResume').click(); return true; } if (vis($('pauseBtn')) && $('pauseBtn').offsetParent){ $('pauseBtn').click(); return true; } return false; };
+window.dgBack = ()=>{ if (CLOUD.close()) return true; const vis = (e)=>e && !e.classList.contains('hide'); if (!$('dSheet').classList.contains('hide')){ closeDisc(); return true; } if (S.roomOn && SAVE.close()) return true; if (vis($('menu'))){ const m = document.querySelector('.mScreen:not(.hide)'); if (m && m.id==='m_room') return ROOM.back(); const b = m && m.querySelector('.mBack'); if (b){ b.click(); return true; } return false; } if (vis($('pause'))){ $('psResume').click(); return true; } if (vis($('pauseBtn')) && $('pauseBtn').offsetParent){ $('pauseBtn').click(); return true; } return false; };
 
 // The player and club screens: the real 3D player stands in front of the flat scene, nothing else of the 3D world is drawn.
 const FLATB = (()=>{ let W = 0, H = 0, SH = '', mesh = null, tex = null, far = null, near = null; const cv = document.createElement('canvas');
