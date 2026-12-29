@@ -649,7 +649,7 @@ body.ldg #hud,body.ldg #minimap,body.ldg #intro,body.ldg #bar,body.ldg #hgt{visi
 @media (prefers-reduced-motion:reduce){#stRow.tip button{animation:none;outline:3px solid #ffcd1a}}
 .obSeg button:disabled{opacity:.6;cursor:default}#obNote{font:600 12px/1.35 Inter,system-ui,sans-serif;opacity:.8;margin:2px 0 10px}
 .obFree{margin-top:14px}.obFree .segs{margin:0}
-#aimTag.ob,#aimTag.ob small{color:#fff}#aimTag.ob{background:#c8321f}
+#aimTag,#aimTag.ob{background:none;border:0;box-shadow:none;padding:0;color:#fff;font-size:15px;text-shadow:0 0 2px #0d2a21,0 0 2px #0d2a21,0 0 3px #0d2a21,0 1px 4px rgba(8,24,18,.8)}#aimTag small{color:#fff;font-size:11px;font-weight:700}#aimTag.ob,#aimTag.ob small{color:#ffb4a6}
 #mvBox{display:contents}#mvBox.hide{display:none}#bar,#hud,#toast{transition:opacity .25s}body.peek #bar{opacity:0;pointer-events:none}body.peek #toast{top:auto;bottom:calc(28px + env(safe-area-inset-bottom))}/* layouts of the throw settings; the classic one has no rules of its own */
 .pnlRow{flex-direction:column;align-items:stretch;gap:6px;text-align:left}#pnlSeg button{line-height:1.2;white-space:normal}#pnlNote{font:600 12px/1.35 Inter,system-ui,sans-serif;opacity:.8;margin:2px 0 10px}
 #setGrab{flex:none;height:26px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;touch-action:none;margin-bottom:-6px}#setGrab i{width:46px;height:5px;border-radius:3px;background:rgba(18,56,44,.32)}
@@ -9627,6 +9627,9 @@ function updateAimTag(dt){
   const L = Math.hypot(ring.position.x - S.lie.x, ring.position.z - S.lie.z), B = Math.hypot(ring.position.x - world.bx, ring.position.z - world.bz);
   const txt = `≈ ${Math.round(L)} m` + (B < 30 ? `<small>${B.toFixed(1)} m od kosza</small>` : '') + (S.pOB ? '<small>za palikami, OB</small>' : ''); el.classList.toggle('ob', !!S.pOB);
   if (el._t !== txt){ el._t = txt; el.innerHTML = txt; } el.classList.remove('hide');
+  // over the basket the caption goes above it, so the chains and the tray stay visible
+  const W = window.innerWidth, Hh = window.innerHeight, x0 = (v.x+1)/2*W, y0 = (1-v.y)/2*Hh; v.set(world.bx,(world.by||0)+1.62,world.bz); const m = Hh/(2*Math.tan(camera.fov*D2R/2)*Math.max(1,camera.position.distanceTo(v))); v.project(camera);
+  if (v.z < 1){ const bx = (v.x+1)/2*W, top = (1-v.y)/2*Hh - (bPin.visible ? 38 : 4), h = el.offsetHeight, bot = y0-0.3*h; if (Math.abs(bx-x0) < el.offsetWidth/2+0.36*m+4 && bot > top && bot-h < top+1.7*m+40) el.style.top = Math.max(top+0.3*h, 1.3*h+56) + 'px'; }
 }
 const _vTag = new THREE.Vector3();
 function setLaunch(v){ const n = clamp(Math.round(v), LA_MIN, LA_MAX); if (n===S.set.launch) return; S.set.launch = n; saveSet(); updateUI(); }
