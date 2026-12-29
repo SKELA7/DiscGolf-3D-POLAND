@@ -1019,12 +1019,12 @@ function discInfo(d){
 const DISC_INFO = new Proxy({}, { get:(o,k)=>DISCS[k] ? discInfo(DISCS[k]) : '' });
 
 const STYLES = {
-  putt:      { key:'putt',      name:'Putt',                 maxV:14.8, backhand:true,  err:0.56, spin:0.75 },
-  puttknee:  { key:'puttknee',  name:'Putt z kolana',        maxV:15.2, backhand:true,  err:0.56, spin:0.75 },
+  putt:      { key:'putt',      name:'Putt',                 maxV:18.0, backhand:true,  err:0.56, spin:0.75 },
+  puttknee:  { key:'puttknee',  name:'Putt z kolana',        maxV:17.6, backhand:true,  err:0.56, spin:0.75 },
   // step putt: a step forward with the lead foot into the release – more power, a bit less control (outside C1 only)
-  puttstep:  { key:'puttstep',  name:'Step putt',            maxV:17.4, backhand:true,  err:0.63, spin:0.8  },
+  puttstep:  { key:'puttstep',  name:'Step putt',            maxV:19.6, backhand:true,  err:0.63, spin:0.8  },
   // jump putt: lunge and jump forward, the disc leaves the hand before the feet leave the ground (outside C1 only)
-  puttjump:  { key:'puttjump',  name:'Jump putt',            maxV:18.4, backhand:true,  err:0.68, spin:0.85 },
+  puttjump:  { key:'puttjump',  name:'Jump putt',            maxV:20.8, backhand:true,  err:0.68, spin:0.85 },
   stand:     { key:'stand',     name:'Backhand z miejsca',   maxV:27, backhand:true,  err:0.55, spin:0.95 },
   xstep:     { key:'xstep',     name:'Backhand z rozbiegu',  maxV:32.2, backhand:true,  err:1.0,  spin:1.0  },
   // a full turn in the run-up: a few percent more arm speed (about 78 mph at full power), clearly harder to control
@@ -8886,7 +8886,7 @@ function releaseRoll(){
 }
 
 const GRIP = { soft:{ v:0.9, err:0.65, name:'Miękki chwyt' }, hard:{ v:1.0, err:1.0, name:'Mocny chwyt' } };
-function throwSpeed(p){ return powerToSpeed(clipName(), p) * powV() * GRIP[S.set.grip].v * stV() * (S.set.style==='putt' ? 1 : discV(DISCS[S.set.disc])); }
+function throwSpeed(p){ return powerToSpeed(clipName(), p) * powV() * (S.set.style==='putt' && S.set.grip==='soft' ? 0.97 : GRIP[S.set.grip].v) * stV() * (S.set.style==='putt' ? 1 : discV(DISCS[S.set.disc])); }
 function handSign(){ return (S.set.hand==='R'?1:-1) * (STYLES[clipName()].backhand?1:-1); }
 function flightMode(){ return STYLES[clipName()].mode || null; }
 
@@ -9392,7 +9392,9 @@ const puttOn = ()=>S.set.style==='putt', noseR = ()=>S.set.style==='putt' ? 0.02
 const basketDh = ()=>(world.by||0) - groundH(S.lie.x, S.lie.z);
 function puttScale(){ const d = distToBasket(); return d <= 4.5 ? 7 : d <= 10 ? 14 : d <= 17 ? 24 : 36; }   // the full pull, in metres
 // how far the putt carries until it sinks to the middle of the chains
-function puttReach(pw){ const la = launchRad(), v = throwSpeed(pw), yT = 1.08+basketDh(), s = { p:[0,releaseHeight(clipName())+(TERRAIN ? rig.position.y-groundH(S.lie.x,S.lie.z) : 0),clipName()==='puttstep' ? releaseOffset('puttstep')-releaseOffset('putt') : 0], v:[0,Math.sin(la)*v,Math.cos(la)*v], roll:releaseRoll(), pitch:la+noseR(), h:handSign(), spinF:throwSpin(), mode:null }; let t = 0, hi = false; while (t < 6){ flightStep(s, DISCS[S.set.disc], 1/90); t += 1/90; if (s.p[1] > yT) hi = true; if (s.v[1] < 0 && s.p[1] <= yT) break; } if (!hi) return 0; return Math.hypot(s.p[0],s.p[2]); }
+// how far in front of the marker the disc leaves the hand
+function puttAhead(){ if (onTee()) return 0; const nm = clipName(), n0 = footBack(nm), w = Math.min(1, Math.max(Math.abs(STX.s)/STEP_D, STX.k)); return releaseOffset(nm) - (n0+(stBack(STX.k)-n0)*w); }
+function puttReach(pw){ const la = launchRad(), v = throwSpeed(pw), yT = 1.08+basketDh(), s = { p:[0,releaseHeight(clipName())+(TERRAIN ? rig.position.y-groundH(S.lie.x,S.lie.z) : 0),puttAhead()], v:[0,Math.sin(la)*v,Math.cos(la)*v], roll:releaseRoll(), pitch:la+noseR(), h:handSign(), spinF:throwSpin(), mode:null }; let t = 0, hi = false; while (t < 6){ flightStep(s, DISCS[S.set.disc], 1/90); t += 1/90; if (s.p[1] > yT) hi = true; if (s.v[1] < 0 && s.p[1] <= yT) break; } if (!hi) return 0; return Math.hypot(s.p[0],s.p[2]); }
 function puttPower(m){ let a = 0, b = 1; if (puttReach(1) < m) return 1; for (let i=0;i<13;i++){ const q = (a+b)/2; if (puttReach(q) < m) a = q; else b = q; } return b; }
 const pMark = new THREE.Group(); { const M = (r0,r1,c,o)=>{ const m = new THREE.Mesh(r0 ? new THREE.RingGeometry(r0,r1,40) : new THREE.CircleGeometry(r1,24), new THREE.MeshBasicMaterial({ color:c, transparent:true, opacity:o, depthTest:false, depthWrite:false, fog:false })); m.renderOrder = 7; pMark.add(m); return m; }; M(0.118,0.186,0x0d2a21,0.85); pMark.userData.r = M(0.130,0.174,0x5fe06a,1); M(0,0.040,0x0d2a21,0.85); pMark.userData.c = M(0,0.027,0x5fe06a,1); } pMark.visible = false; scene.add(pMark);
 const PCOL = { good:0x63e86e, near:0xffd21a, miss:0xff6b4a };
@@ -9537,7 +9539,8 @@ function fmtScore(v){ return v===0 ? '+0' : (v>0?'+':'')+v; }
 let LA_MIN=-4, LA_MAX=35;
 function laRange(){ const dh = !S.remote && puttOn() ? basketDh() : 0; LA_MIN = dh < -0.9 ? -36 : -4; LA_MAX = dh > 0.9 ? 50 : 35; if (S.set.launch < LA_MIN || S.set.launch > LA_MAX) S.set.launch = clamp(S.set.launch, LA_MIN, LA_MAX); }   // a steep slope below or above the basket needs a wider range
 function launchRad(){ return clamp(S.set.launch,LA_MIN,LA_MAX)*D2R; }
-const puttLaunch = (d)=>{ const dh = world && S.lie ? basketDh() : 0, q = Math.max(2,d), b = clamp(4.5+1.35*d-0.025*d*d, 6, 22); if (Math.abs(dh) < 0.12) return Math.round(b); return Math.round(dh < 0 ? clamp(b+Math.atan2(dh,q)/D2R*1.15, -36, 22) : clamp(Math.max(b+Math.atan2(dh,q)/D2R*0.8, Math.atan2(2.15*(dh-0.28),q)/D2R), 6, 50)); };   // measured on the footage: a high, floating putt that drops into the chains
+const puttLaunch = (d)=>{ const dh = world && S.lie ? basketDh() : 0, q = Math.max(2,d), b = d <= 14 ? clamp(4.5+1.35*d-0.025*d*d, 6, 22) : 18.5-3.5*Math.min(1,(d-14)/14);   // long putts go on a flatter, faster line
+   if (Math.abs(dh) < 0.12) return Math.round(b); return Math.round(dh < 0 ? clamp(b+Math.atan2(dh,q)/D2R*1.15, -36, 22) : clamp(Math.max(b+Math.atan2(dh,q)/D2R*0.8, Math.atan2(2.15*(dh-0.28),q)/D2R), 6, 50)); };   // measured on the footage: a high, floating putt that drops into the chains
 function caddiePower(){
   // power so the disc reaches the basket at chain height (short) or lands at it (long); flat ground, no wind
   const d = distToBasket(); const st=clipName(); if ((st==='xstep'||st==='spin'||st==='fore'||flightMode()) && d < 6) return null; if (flightMode()==='roller') return null;
