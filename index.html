@@ -7417,6 +7417,7 @@ function chainShake(amp, dir){ chainFind(); if (!CH.m) return; const V = CH.V, J
 function chainTick(dt){ if (!world || !world.group) return; chainFind(); const m = CH.m; if (!m || dt <= 0) return; const e = m.matrixWorld.elements, P = camera.position, d = Math.hypot(e[12]-P.x,e[13]+1-P.y,e[14]-P.z), G = m.geometry, px = 1.4/(2*Math.max(1,d)*Math.tan(camera.fov*D2R/2))*window.innerHeight;
   if (px < 150 && G.loG) m.geometry = G.loG; else if (px >= 150 && G.hiG) m.geometry = G.hiG; m.castShadow = d < 28;
   let hit = false, lx = 0, ly = 0, lz = 0; if (disc.parent === scene){ CH.v3.copy(disc.position).applyMatrix4(CH.inv); lx = CH.v3.x; ly = CH.v3.y; lz = CH.v3.z; const r = Math.hypot(lx,lz), p = CH.px; hit = (r < 0.55 && ly > 0.66 && ly < 1.6) || (p && Math.hypot(p[0],p[2]) < 0.9 && p[1] > 0.66 && p[1] < 1.6 && Math.hypot(lx-p[0],lz-p[2]) < 0.8); }
+  if (S.fl && S.fl.cc && !S.fl.done){ const C = S.fl.cc, k = Math.min(1, 0.35+C.t*18); for (let i=0;i<CH.X.length;i++){ CH.X[i] += (C.X[i]-CH.X[i])*k; CH.V[i] = C.V[i]; } CH.px = [lx,ly,lz]; CH.on = 1; chainPose(); return; }
   CH.t += dt; const near = d < 11; if (!hit && !CH.on && !near){ CH.px = hit ? [lx,ly,lz] : null; return; }
   if (hit){ _cq.copy(disc.quaternion); _cn.set(0,1,0).applyQuaternion(_cq); } const p = CH.px || [lx,ly,lz], T = Math.min(dt,0.05), n = Math.max(2, Math.ceil(Math.max(T/0.0056, hit ? Math.hypot(lx-p[0],ly-p[1],lz-p[2])/0.03 : 0))), h = T/n, wind = near && !hit ? 0.10+0.05*Math.min(6,(S.wind&&S.wind.sp)||0) : 0; let E = 0;
   for (let i=1;i<=n;i++){ const u = i/n; E = chainStep(h, p[0]+(lx-p[0])*u, p[1]+(ly-p[1])*u, p[2]+(lz-p[2])*u, _cn.x,_cn.y,_cn.z, hit, wind); }
@@ -8887,7 +8888,8 @@ function flightUpdate(dt){
   while (f.acc >= STEP && !f.done){
     f.acc -= STEP; f.cool = Math.max(0, f.cool-STEP); f.crownCool=Math.max(0,f.crownCool-STEP);
     const py = f.p[1];
-    if (f.ct) caughtStep(f, STEP);
+    if (f.cc) chainsStep(f, STEP);
+    else if (f.ct) caughtStep(f, STEP);
     else if (!f.ground){
       flightStep(f, f.disc, STEP, [S.wind.x,0,S.wind.z, COURSE.env==='pine' ? 0.8 : 0.25, S.wind.a||0]);
       { const W = world.mandos; if (W) for (let i=0;i<W.length;i++){ const M = W[i], b = 1<<i; const nx = M.n ? M.n[0] : 0, nz = M.n ? M.n[1] : 1, al = (x,z)=>(x-M.x)*nx+(z-M.z)*nz; if (!(f.mandoDone & b) && !((S.mPass||0) & b) && al(S.lie.x,S.lie.z) < -1 && al(f.p[0],f.p[2]) >= 0){ f.mandoDone |= b; const q = (f.p[0]-M.x)*nz-(f.p[2]-M.z)*nx; if ((M.side==='L' ? q < 0 : q > 0) || M.top && f.p[1] > M.top){ if (!f.mandoMiss){ f.mandoMiss = true; f.mandoM = i+1; } } else f.mOK = (f.mOK||0) | b; } } } // mando: pass the tree on its right
@@ -8908,8 +8910,8 @@ function flightUpdate(dt){
   else if (!f.ground || f.roller || f.ct){
     const hv = Math.hypot(f.v[0], f.v[2]);
     // the disc's attitude: follows its travel direction until it stalls, then the spinning disc holds its lean in space
-    if (f.held && !f.ground) f.heading = Math.atan2(f.hx, f.hz); else if (hv > 0.3 && !f.ct) f.heading = Math.atan2(f.v[0], f.v[2]);
-    const wb = f.ground || f.ct ? 0 : 0.06*Math.exp(-S.flT*1.9), wa = S.flT*41;   // release wobble that damps out in about a second
+    if (f.held && !f.ground) f.heading = Math.atan2(f.hx, f.hz); else if (hv > 0.3 && !f.ct && !f.cc) f.heading = Math.atan2(f.v[0], f.v[2]);
+    const wb = f.ground || f.ct || f.cc ? 0 : 0.06*Math.exp(-S.flT*1.9), wa = S.flT*41;   // release wobble that damps out in about a second
     disc.rotation.set((f.ground && !f.ct ? 0 : -f.pitch) + wb*Math.sin(wa), f.heading||0, -f.roll + wb*Math.cos(wa));
   } else {
     // settle flat: right side up, or upside down when it fell over on its top (rollers, hammers)
@@ -8918,7 +8920,7 @@ function flightUpdate(dt){
   }
   const spd = Math.hypot(f.v[0],f.v[1],f.v[2]);
   // a roller turns like a wheel (v / radius); in the air the disc spins with its throw
-  if (!f.G) f.spin += (f.roller ? spd/0.105 : f.ground ? spd*8 : f.w0*Math.exp(-S.flT*0.05)*(f.spK||1)*(f.ct ? Math.exp(-f.ct.t*8) : 1)) * dt * f.h * -1;
+  if (!f.G) f.spin += (f.roller ? spd/0.105 : f.ground ? spd*8 : f.w0*Math.exp(-S.flT*0.05)*(f.spK||1)*(f.cc ? f.cc.sk : f.ct ? Math.exp(-f.ct.t*8) : 1)) * dt * f.h * -1;
   discSpin.rotation.y = f.spin;
   if (!f.done && !(S.flT - (f.trT||0) < 0.03)){ f.trT = S.flT; trailPush(disc.position); }
 }
@@ -8979,6 +8981,56 @@ function collideTrees(f){
     }
   }
 }
+// ---- the disc in the chains: a real two-way contact. 28 hanging chains with their own weight push back on the rim, brake it by friction,
+// take its spin and tip it over; whether it stays in, slides through or is spat out follows from speed, height and line. Nothing is drawn by lot,
+// and it always starts from chains at rest, so that every player of a flight sees the same.
+const DIC = { M:0.175, R:0.114, It:0.00080, Iz:0.00148, mn:0.019, K:120, C:3.4, mu:0.42, sub:3, e:0.05, push:4, drag:7, sf:0.13, in:7, fun:18 };
+const nrmOf = (h,p,r)=>{ const x = Math.sin(r), y = Math.cos(r)*Math.cos(p), z = -Math.cos(r)*Math.sin(p), s = Math.sin(h), c = Math.cos(h); return [x*c+z*s, y, -x*s+z*c]; };
+function setLean(f, n, h){ const s = Math.sin(h), c = Math.cos(h), a = n[0]*c-n[2]*s, z = n[0]*s+n[2]*c; f.roll = Math.asin(clamp(a,-1,1)); f.pitch = Math.atan2(-z, n[1]); }
+function chainsIn(f){ chainFind(); const D = CH.D; if (!D) return false; const h = f.heading != null && f.held ? f.heading : Math.hypot(f.v[0],f.v[2]) > 0.3 ? Math.atan2(f.v[0],f.v[2]) : f.heading||0; f.heading = h; const n = nrmOf(h, f.pitch, f.roll), w = -(f.h||1)*(f.w0||60)*(f.spK||1)*Math.exp(-S.flT*0.05);
+  f.cc = { t:0, X:Float64Array.from(D.P0), V:new Float64Array(D.P0.length), n, L:[n[0]*w*DIC.Iz, n[1]*w*DIC.Iz, n[2]*w*DIC.Iz], w0:Math.abs(w)||1, sk:1, v0:Math.hypot(f.v[0],f.v[1],f.v[2]), hit:0, free:0, h }; f.held = false; f.hx = null; return true; }
+function chainsOut(f){ const C = f.cc, hv = Math.hypot(f.v[0],f.v[2]), h = hv > 0.3 ? Math.atan2(f.v[0],f.v[2]) : C.h; f.spK = (f.spK||1)*Math.max(0.05,C.sk); if (C.hit){ f.heading = h; setLean(f, C.n, h); f.cool = 0.12; } f.cc = null; }
+function chainsStep(f, H){ const C = f.cc, D = CH.D, X = C.X, V = C.V, P0 = D.P0, J = D.J, h = H/DIC.sub, by = world.by||0, n = C.n, L = C.L, slip = 1-0.90*_sm(0.28,0.60,C.t), grip = Math.max(0.05, Math.min(1, Math.exp((0.09-C.t)/0.075))), wd = 1/DIC.M, wn = 1/DIC.mn; let x = f.p[0]-world.bx, y = f.p[1]-by, z = f.p[2]-world.bz;
+  const O = C.O || (C.O = new Float64Array(X.length)), CT = C.ct || (C.ct = []);
+  for (let s=0;s<DIC.sub;s++){ C.t += h; CT.length = 0; f.v[1] -= 9.81*h; const x0 = x, y0 = y, z0 = z; x += f.v[0]*h; y += f.v[1]*h; z += f.v[2]*h;
+    // chains: weight and tension pull every point back to where it hangs
+    for (let i=0;i<X.length;i++){ O[i] = X[i]; V[i] += (-DIC.K*(X[i]-P0[i])-DIC.C*V[i])*h; X[i] += V[i]*h; }
+    for (let c=0;c<D.n;c++) for (const j of [0,CH_N]){ const k = (c*J+j)*3; X[k]=P0[k]; X[k+1]=P0[k+1]; X[k+2]=P0[k+2]; }
+    for (let it=0;it<4;it++){
+      for (let c=0;c<D.n;c++){ const b = c*J*3;
+        for (let j=0;j<CH_N;j++){ const k = b+j*3, h0 = (X[k]-x)*n[0]+(X[k+1]-y)*n[1]+(X[k+2]-z)*n[2], h1 = (X[k+3]-x)*n[0]+(X[k+4]-y)*n[1]+(X[k+5]-z)*n[2]; let u; if (h0*h1 <= 0) u = h0===h1 ? 0.5 : h0/(h0-h1); else { if (Math.min(Math.abs(h0),Math.abs(h1)) > 0.010) continue; u = Math.abs(h0) < Math.abs(h1) ? 0 : 1; }
+          const px = X[k]+(X[k+3]-X[k])*u-x, py = X[k+1]+(X[k+4]-X[k+1])*u-y, pz = X[k+2]+(X[k+5]-X[k+2])*u-z, d = px*n[0]+py*n[1]+pz*n[2], rx = px-d*n[0], ry = py-d*n[1], rz = pz-d*n[2], r = Math.hypot(rx,ry,rz); if (r >= DIC.R || r < 1e-5) continue;
+          if (j===0) continue;   // right under the rack the links only turn on their hooks
+          const a0 = j===0 ? 0 : 1-u, a1 = j===CH_N-1 ? 0 : u, W = Math.max(wn*0.45, wn*(a0*a0+a1*a1))+wd, l = (DIC.R-r)/W*slip, ex = rx/r, ey = ry/r, ez = rz/r, q0 = l*wn*a0, q1 = l*wn*a1;
+          X[k]+=ex*q0; X[k+1]+=ey*q0; X[k+2]+=ez*q0; X[k+3]+=ex*q1; X[k+4]+=ey*q1; X[k+5]+=ez*q1; x -= ex*l*wd; y -= ey*l*wd; z -= ez*l*wd;
+          let e = null; for (const q of CT) if (q.k===k){ e = q; break; } if (!e) CT.push(e = { k, l:0 }); e.l += l; e.x = ex; e.y = ey; e.z = ez; e.a0 = a0; e.a1 = a1; e.W = W-wd; }
+        for (let j=0;j<CH_N;j++){ const k = b+j*3, ex = X[k+3]-X[k], ey = X[k+4]-X[k+1], ez = X[k+5]-X[k+2], l = Math.hypot(ex,ey,ez)||1e-6, L0 = D.L[c*CH_N+j]*1.03; if (l <= L0) continue; const w0 = j===0 ? 0 : 1, w1 = j===CH_N-1 ? 0 : 1, q = (l-L0)/l/(w0+w1||1); X[k]+=ex*q*w0; X[k+1]+=ey*q*w0; X[k+2]+=ez*q*w0; X[k+3]-=ex*q*w1; X[k+4]-=ey*q*w1; X[k+5]-=ez*q*w1; }
+        for (let j=1;j<CH_N;j++){ const k = b+j*3, r = Math.hypot(X[k],X[k+2]); if (r < 0.032 && r > 1e-6){ X[k]*=0.032/r; X[k+2]*=0.032/r; } } }
+      // the pole stops the rim
+      const r = Math.hypot(x,z)||1e-6, lx = x/r, lz = z/r, cs = Math.sqrt(Math.max(0.06, 1-(lx*n[0]+lz*n[2])**2)), m = Math.max(0.112, 0.106*cs+0.026); if (r < m){ x = lx*m; z = lz*m; if (!C.pole && C.v0 > 6){ C.pole = 1; } } }
+    // the new speeds follow from where everything ended up
+    // (links give way and knock against each other: hardly anything springs back, only the weight of the chains pushes the disc out again)
+    { const ux = f.v[0], uy = f.v[1], uz = f.v[2]; let ax = (x-x0)/h, ay = (y-y0)/h, az = (z-z0)/h, ex = ax-ux, ey = ay-uy, ez = az-uz; const l = Math.hypot(ex,ey,ez); if (l > 1e-6){ ex/=l; ey/=l; ez/=l; const b = ux*ex+uy*ey+uz*ez, a = ax*ex+ay*ey+az*ez, m = (b < 0 ? -b*DIC.e : b)+DIC.push*h; if (a > m){ ax -= (a-m)*ex; ay -= (a-m)*ey; az -= (a-m)*ez; } } if (C.t > 0.10 && ay > uy) ay = uy+Math.min(ay-uy, 9.81*h*(1.0-0.85*_sm(0.10,0.34,C.t))); f.v[0] = ax; f.v[1] = ay; f.v[2] = az; }   // slack chains cannot carry a disc for long
+    for (let i=0;i<X.length;i++){ const v = (X[i]-O[i])/h; V[i] = v > 14 ? 14 : v < -14 ? -14 : v; }
+    // friction of the links on the rim: slows the fall, takes the spin, turns the disc over
+    const ln = L[0]*n[0]+L[1]*n[1]+L[2]*n[2]; let ws = ln/DIC.Iz; for (const e of CT){ const jn = e.l/h, R = 0.106; if (jn < 1e-5) continue; C.hit = 1; const k = e.k, tx = L[0]-ln*n[0], ty = L[1]-ln*n[1], tz = L[2]-ln*n[2], wq = ws*DIC.sf, ox = tx/DIC.It+wq*n[0], oy = ty/DIC.It+wq*n[1], oz = tz/DIC.It+wq*n[2], ax = e.x*R, ay = e.y*R, az = e.z*R;
+      let vx = f.v[0]+oy*az-oz*ay-(V[k]*e.a0+V[k+3]*e.a1), vy = f.v[1]+oz*ax-ox*az-(V[k+1]*e.a0+V[k+4]*e.a1), vz = f.v[2]+ox*ay-oy*ax-(V[k+2]*e.a0+V[k+5]*e.a1); const vn = vx*e.x+vy*e.y+vz*e.z; vx -= vn*e.x; vy -= vn*e.y; vz -= vn*e.z; const vt = Math.hypot(vx,vy,vz); if (vt < 1e-4) continue;
+      const me = 1/(wd+e.W+R*R/DIC.Iz), j = Math.min(DIC.mu*jn*grip, me*vt), qx = -vx/vt*j, qy = -vy/vt*j, qz = -vz/vt*j; f.v[0] += qx*wd; f.v[1] += qy*wd; f.v[2] += qz*wd; L[0] += ay*qz-az*qy; L[1] += az*qx-ax*qz; L[2] += ax*qy-ay*qx; V[k] -= qx*wn*e.a0; V[k+1] -= qy*wn*e.a0; V[k+2] -= qz*wn*e.a0; V[k+3] -= qx*wn*e.a1; V[k+4] -= qy*wn*e.a1; V[k+5] -= qz*wn*e.a1; }
+    // a bundle of links wraps round the rim and swallows the speed; one or two chains at the edge can only brush it
+    { const r1 = Math.hypot(x,z), g = DIC.in*(1-_sm(0.17,0.27,r1)), q = Math.exp(-g*h); f.v[0] *= q; f.v[2] *= q; if (C.hit && r1 > 0.05 && r1 < 0.30){ const a = DIC.fun*h*(1-_sm(0.24,0.30,r1))/r1; f.v[0] -= x*a; f.v[2] -= z*a; } }   // the chains hanging behind it close round the disc
+    if (CT.length > 1){ const g = DIC.drag*Math.min(10,CT.length-1), q = Math.exp(-g*h), q1 = Math.exp(-g*0.16*h); f.v[0] *= q; f.v[2] *= q; f.v[1] *= q1; }
+    // turning: the spin keeps the disc level until it is used up
+    { const l2 = L[0]*n[0]+L[1]*n[1]+L[2]*n[2], dm = Math.exp(-h*(CT.length?16:4)); let tx = (L[0]-l2*n[0])*dm, ty = (L[1]-l2*n[1])*dm, tz = (L[2]-l2*n[2])*dm; const tl = Math.hypot(tx,ty,tz)/DIC.It, lim = 22; if (tl > lim){ tx*=lim/tl; ty*=lim/tl; tz*=lim/tl; } const ox = tx/DIC.It, oy = ty/DIC.It, oz = tz/DIC.It; let a = n[0]+(oy*n[2]-oz*n[1])*h, b = n[1]+(oz*n[0]-ox*n[2])*h, c = n[2]+(ox*n[1]-oy*n[0])*h; if (b < 0.55) b = 0.55; const q = Math.hypot(a,b,c); n[0]=a/q; n[1]=b/q; n[2]=c/q; L[0] = tx+n[0]*l2; L[1] = ty+n[1]*l2; L[2] = tz+n[2]*l2; C.sk = Math.min(1.2, Math.abs(l2/DIC.Iz)/C.w0); }
+    // sound at the first real touch
+    if (C.hit && !C.snd){ C.snd = 1; { const a = Math.min(3.2, 0.5+C.v0*0.16), hv = Math.hypot(f.v[0],f.v[2])||1; for (let c=0;c<D.n;c++) for (let j=1;j<CH_N;j++){ const k = (c*J+j)*3, w = Math.sin(j/CH_N*3.1416)*a*(0.35+0.65*Math.abs(Math.sin(c*2.7+1))), q = Math.sin(c*1.9)*0.8; V[k] += (f.v[0]/hv*Math.cos(q)-f.v[2]/hv*Math.sin(q))*w; V[k+2] += (f.v[2]/hv*Math.cos(q)+f.v[0]/hv*Math.sin(q))*w; } }  SFX.chains(C.v0 > 4.5 ? 'catch' : 'soft', C.v0); }
+    const r = Math.hypot(x,z)||1e-6, nx = x/r, nz = z/r, vr = f.v[0]*nx+f.v[2]*nz;
+    if (y > 1.335 && r < 0.27 && f.v[1] > 0){ y = 1.335; f.v[1] *= -0.22; if (!C.band && C.v0 > 5){ C.band = 1; SFX.band(3); } }
+    // over the tray: inside it drops in, on the rim it tips to the side where its weight is
+    if (y < 0.845){ if (r < 0.226){ f.p[0] = world.bx+x; f.p[1] = by+y; f.p[2] = world.bz+z; setLean(f, n, C.h); f.heading = C.h; f.inBasket = true; f.spK = (f.spK||1)*Math.max(0.02,C.sk); f.ct = { t:0, tray:true, q:[0,0], tilt:0, tilt2:0, a:clamp(f.pitch*0.22,-0.12,0.12), b:clamp(f.roll*0.22,-0.12,0.12), n:0, p0:f.pitch, r0:f.roll, soft:1 }; CH.X.set(X); CH.V.set(V); CH.on = 1; f.cc = null; return; }
+      if (r < 0.44 && y > 0.74){ if (f.v[1] < 0){ if (!C.rim){ C.rim = 1; SFX.tray(Math.max(2,-f.v[1]*2)); } f.v[1] *= -0.18; y = 0.845; } const s2 = r < 0.325 ? -1 : 1; const br = 1-(s2<0?42:5)*h; f.v[0] = f.v[0]*br+nx*s2*(s2<0?34:7)*h; f.v[2] = f.v[2]*br+nz*s2*(s2<0?34:7)*h; const w = 9*h; n[0] += nx*s2*w; n[2] += nz*s2*w; const q = Math.hypot(n[0],n[1],n[2]); n[0]/=q; n[1]/=q; n[2]/=q; } }
+    C.free = CT.length ? 0 : C.free+h;
+    if (r > 0.45 || (C.free > 0.02 && r > 0.38 && vr > 0) || (y < 0.74 && r > 0.33) || C.t > 3){ f.p[0] = world.bx+x; f.p[1] = by+y; f.p[2] = world.bz+z; if (C.t > 3 && r < 0.33) f.v[1] -= 1; chainsOut(f); CH.X.set(X); CH.V.set(V); CH.on = 1; return; } }
+  f.p[0] = world.bx+x; f.p[1] = by+y; f.p[2] = world.bz+z; setLean(f, n, C.h); f.heading = C.h; }
 function collideBasket(f, prevY){
   if (f.cool > 0 || f.inBasket) return;
   const by0 = world.by||0; prevY -= by0;
@@ -8986,6 +9038,7 @@ function collideBasket(f, prevY){
   if (r > 0.5) return;
   const sp = Math.hypot(f.v[0],f.v[1],f.v[2]);
   const nx=dx/(r||1), nz=dz/(r||1);
+  if (!f.G && !f.roller && y > 0.80 && y < 1.345 && r < 0.40 && dx*f.v[0]+dz*f.v[2] < 0.12*sp && chainsIn(f)) return;
   if (y > 0.82 && y < 1.35 && r < 0.35){
     if (f.spit){   // slides through the chains, slowed down, and is thrown out again
       f.v[0]*=0.972; f.v[1]*=0.985; f.v[2]*=0.972; if (r <= f.chainMin + 0.002 && r > 0.135){ f.chainMin = Math.min(f.chainMin, r); return; }
@@ -9020,7 +9073,7 @@ function caughtStep(f, h){ const C = f.ct, by = world.by||0; C.t += h; let x = f
   const wall = y < 0.84 ? 0.222 : 0.36; if (r > wall){ x = nx*wall; z = nz*wall; if (vn > 0){ f.v[0] -= 1.3*vn*nx; f.v[2] -= 1.3*vn*nz; } }
   const fl = 0.652; if (y < fl){ y = fl; if (f.v[1] < -0.5){ C.n++; if (C.n===1) SFX.trayIn(-f.v[1]); f.v[1] *= -0.27; f.v[0] *= 0.6; f.v[2] *= 0.6; } else { f.v[1] = 0; f.v[0] *= 1-9*h; f.v[2] *= 1-9*h; C.rest = (C.rest||0)+h; } }
   // attitude: the front edge is caught first, the disc tips over while it slides down and lies almost flat in the tray
-  const down = _sm(0.86,0.66,y), wob = Math.exp(-C.t*3.2), tp = C.tilt*(1-down)*_sm(0,0.18,C.t) + C.a*down + 0.20*wob*Math.sin(C.t*31), tr = C.tilt2*(1-down)*_sm(0,0.2,C.t) + C.b*down + 0.16*wob*Math.cos(C.t*27), k = 1-Math.exp(-h*22); f.pitch += (tp-f.pitch)*k; f.roll += (tr-f.roll)*k;
+  const down = C.soft ? _sm(0,0.22,C.t) : _sm(0.86,0.66,y), wob = C.soft ? 0.35*Math.exp(-C.t*5)*_sm(0,0.1,C.t) : Math.exp(-C.t*3.2), tp = C.tilt*(1-down)*_sm(0,0.18,C.t) + C.a*down + 0.20*wob*Math.sin(C.t*31), tr = C.tilt2*(1-down)*_sm(0,0.2,C.t) + C.b*down + 0.16*wob*Math.cos(C.t*27), k = 1-Math.exp(-h*(C.soft?14:22)); f.pitch += (tp-f.pitch)*k; f.roll += (tr-f.roll)*k;
   f.p[0] = world.bx+x; f.p[1] = by+y; f.p[2] = world.bz+z; if ((C.rest||0) > 0.10 || C.t > 2.2){ f.done = true; f.ground = true; f.v = [0,0,0]; } }
 const splashes=[];
 function splashFx(p){ for(let i=0;i<3;i++){ const m=new THREE.Mesh(new THREE.RingGeometry(0.2,0.3,24), new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.8, side:THREE.DoubleSide })); m.rotation.x=-Math.PI/2; m.position.set(p[0],0.05+(world.wl||0),p[2]); m.userData.t=-i*0.2; scene.add(m); splashes.push(m); } }
