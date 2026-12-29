@@ -1422,7 +1422,9 @@ function makeClip(def){
   let dur = 0; for (const k in def.tracks) for (const e of def.tracks[k]) dur=Math.max(dur,e[0]);
   return { tracks, dur, release:def.release, name:def.name };
 }
+let PUTT_SW = 1;   // 0 = short putt, 1 = long putt
 function sampleClip(clip, t){
+  if (clip.near && PUTT_SW < 1){ const n = sampleClip(clip.near, t); if (PUTT_SW <= 0) return n; const k = PUTT_SW; PUTT_SW = 1; const f = sampleClip(clip, t); PUTT_SW = k; return blendPose(n, f, k); }
   const p = {};
   for (const name of CH_NAMES){
     const tr = clip.tracks[name];
@@ -1433,7 +1435,7 @@ function sampleClip(clip, t){
 }
 function blendPose(a, b, w){
   const p={};
-  for (const n of CH_NAMES){ const x=a[n], y=b[n]; p[n] = Array.isArray(x) ? x.map((v,i)=>v+(y[i]-v)*w) : x+(y-x)*w; }
+  for (const n of CH_NAMES){ const x=a[n], y=b[n]; p[n] = Array.isArray(x) ? (y.length > x.length ? y : x).map((_,i)=>(x[i]||0)+((y[i]||0)-(x[i]||0))*w) : x+(y-x)*w; }
   return p;
 }
 function idlePose(t){
@@ -1694,11 +1696,12 @@ function armTo(side, w, hint){ const sh = [side*DIM.shoulderX, DIM.shoulderY, 0]
 // the open hand after the release: the arm stays long, pointing up at the basket, then sinks slowly in front of the body. It never swings back past the hip like after a drive
 const PUTT_ARM = { x:_pk([[0,-0.09],[0.05,-0.13],[0.10,-0.18],[0.17,-0.21],[0.36,-0.22],[0.53,-0.20],[0.75,-0.17],[1.0,-0.19],[1.6,-0.22]]), y:_pk([[0,1.28],[0.05,1.46],[0.10,1.64],[0.17,1.76],[0.26,1.77],[0.36,1.71],[0.44,1.57],[0.53,1.35],[0.63,1.14],[0.75,0.99],[0.90,0.92],[1.15,0.90],[1.6,0.88]]), z:_pk([[0,0.65],[0.05,0.82],[0.10,0.92],[0.17,0.98],[0.26,1.00],[0.36,1.02],[0.44,1.02],[0.53,0.96],[0.63,0.80],[0.75,0.68],[0.90,0.60],[1.15,0.55],[1.6,0.52]]) };
 for (const k in PUTT_ARM) PUTT_ARM[k] = monoTrack(PUTT_ARM[k].map(e=>e[0]), PUTT_ARM[k].map(e=>e[1]));
+let PUTT_REF = null;   // the other putts were measured against the first version of the standing putt
 function makePutt(name, mod, dmod){
   const body = makeClip({ name, release:PUTT_R, tracks:PUTT_BODY }), n = Math.round(body.dur*60), ts = [], P = []; body.name = name;
   if (mod){ for (let i=0;i<=n;i++){ const t = i/60, p = sampleClip(body,t); mod(p,t,PUTT_R); ts.push(t); P.push(p); } for (const k of CH_NAMES) body.tracks[k] = Array.isArray(CH_DEF[k]) ? CH_DEF[k].map((_,j)=>monoTrack(ts, P.map(p=>p[k][j]))) : monoTrack(ts, P.map(p=>p[k])); }
   softenLegs(body);
-  const T = [], R = { d:[], h:[], b:[] }, L = { d:[], h:[], b:[] }, ref = CLIPS.putt || body;
+  const T = [], R = { d:[], h:[], b:[] }, L = { d:[], h:[], b:[] }, ref = name==='puttnear' ? CLIPS.putt : name==='putt' ? body : PUTT_REF;
   for (let i=0;i<=n;i++){ const t = i/60, p = sampleClip(body,t), Rp = M3.ypr(p.hy,p.hp,p.hr), Rt = M3.mul(Rp, M3.ypr(p.sy,p.sp,p.sr)), P0 = [p.px,p.py,p.pz], tor = V.add(P0, M3.ap(Rp,[0,DIM.torsoBase,0])), q = sampleClip(ref,t), dz = p.pz-q.pz, dy = p.py-q.py;
     const loc = (w)=>{ const v = V.sub(w,tor); return [Rt[0]*v[0]+Rt[3]*v[1]+Rt[6]*v[2], Rt[1]*v[0]+Rt[4]*v[1]+Rt[7]*v[2], Rt[2]*v[0]+Rt[5]*v[1]+Rt[8]*v[2]]; };
     const D = PUTT_DISC, A = puttAtt(t), c = [evalTrack(D.x,t), evalTrack(D.y,t)+dy, evalTrack(D.z,t)+dz], lw = [evalTrack(D.lx,t), evalTrack(D.ly,t)+dy, evalTrack(D.lz,t)+dz]; const c0 = c.slice(); if (dmod) dmod(c, lw, t); let wr = V.sub(V.add(c, V.sc(M3.col(A,0),0.186)), V.sc(M3.col(A,1),0.017)); { const k = _ss(PUTT_R, PUTT_R+0.09, t); if (k > 0){ const st = name==='puttstep', tA = st && t > PUTT_R+0.15 ? PUTT_R+0.15+(t-PUTT_R-0.15)*1.75 : t, G = [evalTrack(PUTT_ARM.x,tA), evalTrack(PUTT_ARM.y,tA)+dy, evalTrack(PUTT_ARM.z,tA)+dz]; if (st){ const q = _ss(PUTT_R+0.34, PUTT_R+0.72, t); G[0] += (p.px-0.30-G[0])*q; G[1] += (p.py-0.13-G[1])*q; G[2] += (p.pz+0.07-G[2])*q; } if (name==='puttknee') G[1] -= 0.17*_ss(PUTT_R+0.03, PUTT_R+0.18, t); if (dmod){ G[1] = Math.max(G[1], 0.78); G[0] -= 0.06*_ss(PUTT_R+0.5, PUTT_R+1.0, t); } wr = V.lerp(wr, G, k); } }
@@ -1707,7 +1710,19 @@ function makePutt(name, mod, dmod){
   const tr = (a)=>[0,1,2].map(j=>monoTrack(T, a.map(v=>v[j]))), zero = monoTrack([0],[0]);
   Object.assign(body.tracks, { ra:tr(R.d), rh:tr(R.h), re:monoTrack(T,R.b), rw:zero, la:tr(L.d), lh:tr(L.h), le:monoTrack(T,L.b), lw:zero }); body.putt = true; return body;
 }
-CLIPS.putt = null; CLIPS.putt = makePutt('putt');
+CLIPS.putt = null; PUTT_REF = makePutt('putt');
+{ const tk = (L)=>{ const T = L.map(e=>+(e[0]+PUTT_R).toFixed(3)); return Array.isArray(L[0][1]) ? L[0][1].map((_,i)=>monoTrack(T, L.map(e=>e[1][i]))) : monoTrack(T, L.map(e=>e[1])); };
+  // foot given by its toes: place, height, yaw and how far the heel is up -> [ankle x, z, lift, yaw, pitch]
+  const toe = (x,z,h,y,f)=>{ const b = -0.16*Math.cos(f)+0.075*Math.sin(f); return [x+b*Math.sin(y), z+b*Math.cos(y), h+0.16*Math.sin(f)+0.075*Math.cos(f)-0.075, y, f]; }, X = 0.235, Z = -0.174;
+  const start = [[-1.30,toe(X,Z,0,0.42,0.16)],[-0.70,toe(X,Z,0,0.42,0.26)],[-0.27,toe(X,Z,0,0.42,0.50)],[-0.12,toe(X,Z,0,0.41,0.74)],[-0.04,toe(X,Z,0,0.39,1.00)],[0.015,toe(X,Z,0,0.36,1.18)]];
+  const end = (t)=>[[t,toe(X,Z,0,0.30,1.00)],[t+0.14,toe(X,Z,0,0.30,0.80)],[1.13,toe(X,Z,0,0.30,0.78)],[1.24,toe(0.22,0.06,0.05,0.24,0.62)],[1.34,toe(0.17,0.30,0.035,0.17,0.25)],[1.42,[0.14,0.26,0,0.14,0]],[1.6,[0.14,0.26,0,0.14,0]]];
+  const nearL = tk(start.concat([[0.06,toe(X,Z-0.01,0.035,0.34,1.27)],[0.11,toe(X-0.01,Z-0.02,0.090,0.32,1.32)],[0.17,toe(X-0.02,Z-0.02,0.125,0.30,1.34)],[0.24,toe(X-0.02,Z-0.01,0.110,0.30,1.30)],[0.31,toe(X-0.01,Z,0.050,0.30,1.18)]], end(0.375)));
+  const farL = tk(start.concat([[0.07,[0.170,-0.30,0.17,0.33,1.32]],[0.13,[0.160,-0.38,0.27,0.29,1.42]],[0.20,[0.145,-0.44,0.40,0.25,1.52]],[0.26,[0.135,-0.465,0.49,0.22,1.60]],[0.34,[0.125,-0.47,0.55,0.20,1.65]],[0.46,[0.125,-0.47,0.56,0.20,1.65]],[0.56,[0.130,-0.46,0.50,0.22,1.58]],[0.66,[0.145,-0.43,0.39,0.25,1.46]],[0.76,[0.160,-0.37,0.26,0.28,1.32]],[0.84,[0.180,-0.27,0.15,0.30,1.16]]], end(0.91)));
+  const N = { pz:tk([[-1.30,0],[-0.02,0],[0,0.19],[0.10,0.26],[0.24,0.29],[0.45,0.275],[0.80,0.255],[1.13,0.255],[1.42,0.31],[1.6,0.31]]), px:tk([[-1.3,0],[0,-0.03],[0.14,-0.055],[0.40,-0.040],[0.9,-0.02],[1.6,-0.01]]), py:tk([[-1.3,0.9],[0,0.935],[0.12,0.948],[0.40,0.935],[0.90,0.925],[1.6,0.94]]), hp:tk([[-1.3,0.1],[0,0.10],[0.15,0.11],[0.40,0.13],[0.80,0.12],[1.15,0.10],[1.6,0.07]]), sp:tk([[-1.3,0.1],[0,0.06],[0.15,0.06],[0.40,0.10],[0.80,0.12],[1.15,0.10],[1.6,0.07]]),
+    hr:tk([[-1.3,0],[0,-0.04],[0.16,-0.065],[0.45,-0.03],[0.9,0],[1.6,0]]), sr:tk([[-1.3,0],[0,-0.04],[0.16,-0.06],[0.45,-0.03],[0.9,0],[1.6,0]]), hy:tk([[-1.3,0.2],[0,0.14],[0.2,0.16],[0.6,0.12],[1.15,0.05],[1.6,0]]), sy:tk([[-1.3,0.1],[0,0.08],[0.18,0.13],[0.6,0.09],[1.15,0.04],[1.6,0]]) };
+  const leg = (L)=>(p,t)=>{ p.fl = L.slice(0,4).map(q=>evalTrack(q,t)); };
+  CLIPS.putt = makePutt('putt', leg(farL)); CLIPS.putt.tracks.fl.push(farL[4]);
+  const near = makePutt('puttnear', (p,t)=>{ leg(nearL)(p,t); const w = _ss(PUTT_R, PUTT_R+0.08, t); if (w > 0) for (const k in N) p[k] += (evalTrack(N[k],t)-p[k])*w; }); near.tracks.fl.push(nearL[4]); CLIPS.putt.near = near; }
 const STEP_PUTT = {   // times from the release, read frame by frame (30 fps)
   pz:_pk([[-1.30,0.03],[-1.00,0.05],[-0.78,0.08],[-0.60,0.13],[-0.44,0.22],[-0.30,0.33],[-0.18,0.45],[-0.08,0.56],[0,0.64],[0.10,0.74],[0.22,0.84],[0.38,0.92],[0.60,0.95],[1.6,0.95]]),
   px:_pk([[-1.30,0.01],[-0.75,0],[-0.45,-0.05],[-0.15,-0.07],[0,-0.05],[0.12,-0.02],[0.35,0],[1.6,0]]),
@@ -8971,10 +8986,11 @@ function enterAim(snapCam){
 function aimTarget(){ const y=aimYaw(); return new THREE.Vector3(S.lie.x+Math.sin(y)*60, 1.4, S.lie.z+Math.cos(y)*60); }
 
 // ---------- throwing ----------
+const puttSw = (d)=>{ PUTT_SW = sstep(8.5, 17, d); };
 function throwDisc(){
   if (S.state!=='aim') return;
   if (enforceC1()){ toast('Circle 1 (do 10 m): tylko zwykły putt – step i jump putt są niedozwolone'); refreshRig(); updateUI(); return; }
-  initAudio();
+  initAudio(); puttSw(distToBasket());
   S.state='throwing'; S.clip=clipOf(clipName()); S.clipT=S.clip.putt ? PST.t : 0; S.st0 = !S.clip.putt && S._st ? S._st : null; S.released=false; showPanel(false); hideCards();
   S.rec = { on:true, t:0, frames:[], sfx:[], releaseT:null, clip:S.clip, startD:distToBasket(), putt:S.set.style==='putt', lie:{ x:S.lie.x, z:S.lie.z },
     rig:{ x:rig.position.x, z:rig.position.z, y:rig.rotation.y, ms:mirror.scale.x }, aim:aimTarget() };
@@ -12266,7 +12282,7 @@ function onRemoteThrow(d, m){
   if (![...d.fl0.p, ...d.fl0.v, d.fl0.roll, d.fl0.pitch, d.fl0.spinF, d.rig&&d.rig.x, d.rig&&d.rig.z, d.rig&&d.rig.y, d.seed].every(okNum)) return;
   if (![null,'roller','hammer'].includes(d.fl0.mode)) return;
   d.fl0.h = d.fl0.h < 0 ? -1 : 1;
-  S.remote = d; setDiscLook(d.disc);
+  S.remote = d; setDiscLook(d.disc); puttSw(distToBasket());
   rig.position.set(d.rig.x, 0, d.rig.z); rig.rotation.y = d.rig.y; mirror.scale.x = d.hand==='L' ? -1 : 1; rig.updateMatrixWorld(true);
   S.clip = CLIPS[d.clip]; S.clipT = 0; S.released = false; S.state = 'throwing'; trailN=0; trailGeo.setDrawRange(0,0);
   $('mpTurn').classList.add('hide');
@@ -12464,7 +12480,7 @@ function endReplay(){
   onLanded();
 }
 function replayUpdate(dt){
-  const P = S.rp, R = P.R, F = R.frames;
+  const P = S.rp, R = P.R, F = R.frames; if (R.startD != null) puttSw(R.startD);
   // slow motion as the disc reaches the basket
   const cur = F[Math.min(P.i, F.length-1)];
   const dB = Math.hypot(world.bx-cur.p[0], world.bz-cur.p[2]);
