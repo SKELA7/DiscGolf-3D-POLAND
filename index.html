@@ -1029,8 +1029,8 @@ const STYLES = {
   xstep:     { key:'xstep',     name:'Backhand z rozbiegu',  maxV:32.2, backhand:true,  err:1.0,  spin:1.0  },
   // a full turn in the run-up: a few percent more arm speed (about 78 mph at full power), clearly harder to control
   spin:      { key:'spin',      name:'Backhand 360°',        maxV:34.9, backhand:true,  err:1.45, spin:1.05 },
-  forestand: { key:'forestand', name:'Forehand z miejsca',   maxV:25.5, backhand:false, err:0.75, spin:0.8  },
-  fore:      { key:'fore',      name:'Forehand z rozbiegu',  maxV:29.5,   backhand:false, err:0.9,  spin:0.84 },
+  forestand: { key:'forestand', name:'Forehand z miejsca',   maxV:25.5, backhand:false, err:0.75, spin:0.64  },
+  fore:      { key:'fore',      name:'Forehand z rozbiegu',  maxV:29.5,   backhand:false, err:0.9,  spin:0.67 },
   // roller: low, nose-down release on a big anhyzer; the disc lands on its edge and rolls
   rollbh:    { key:'rollbh',    name:'Rolka backhand',       maxV:28,   backhand:true,  err:0.95, spin:1.0,  mode:'roller' },
   rollfh:    { key:'rollfh',    name:'Rolka forehand',       maxV:25,   backhand:false, err:1.0,  spin:0.85, mode:'roller' },
@@ -1066,7 +1066,37 @@ function windAt(y, wind, t){
   const g = 1 + 0.13*Math.sin(1.1*t + ph) + 0.06*Math.sin(2.9*t + 1.7*ph);
   const f = Math.max(0.15, Math.min(1.35, k)) * g; return [wind[0]*f, wind[2]*f];
 }
+// ---- free flight ----
+// AF: cl = lift, cd = drag, m / k = pitching moment at zero angle and its slope (per degree). The flight numbers set them: speed -> thin rim, less drag; glide -> lift;
+// turn -> how far the moment starts below zero (nose pressed down: a fast disc rolls to the turn side); fade -> how fast it grows once the disc slows down and sinks onto its underside.
+const AF = {"cl0": 0.027241, "clg": 0.0093349, "cla": 0.049066, "cda": 0.00066159, "cd0": 0.045679, "cds": 0.0018346, "cdm": 0.020798, "cdp": 0.022971, "m0": -0.0028443, "m1": 0.0012429, "k0": 0.00084954, "k1": 0.00051535, "ks": 0.0013388, "ka": 7.5757}, AF_S = 0.03497, AF_D = 0.211, AF_IZ = 0.00131, AF_AR = 0.48, AF_R = 0.1055;
+const AF_A = [20,25,30,40,50,60,70,80,90], AF_L = [1.09,1.20,1.31,1.32,0.914,0.606,0.418,0.168,0], AF_C = [0.38,0.54,0.74,1.11,1.12,1.08,1.19,1.10,1.10], AF_M = [0.112,0.150,0.158,0.137,0.095,0.069,0.075,0.046,0];   // past the stall
+const _afv = [0,0,0];
+function aero(d, a){   // a in degrees -> [CL, CD, CM]
+  const c01 = (x)=>x < 0 ? 0 : x > 1 ? 1 : x, fd = Math.max(0,d.fade), x = Math.max(-20, Math.min(20, a)), cdm = AF.cd0 + AF.cds*(12-d.speed) + AF.cdm*c01((6.6-d.speed)/1.4) + AF.cdp*c01((5-d.speed)/2);
+  let L = AF.cl0 + AF.clg*d.glide + AF.cla*x, C = cdm + AF.cda*(x+1.5)*(x+1.5), M = AF.m0 + AF.m1*d.turn + (AF.k0 + AF.k1*fd)*x + (x > AF.ka ? AF.ks*(1+0.5*fd)*(x-AF.ka) : 0); if (x < -8) M = Math.max(M, -0.085);
+  const b = Math.abs(a); if (b > 20){ const w = Math.min(1,(b-20)/5), sg = a < 0 ? -1 : 1; let i = 0; while (i < 7 && b > AF_A[i+1]) i++; const u = (b-AF_A[i])/(AF_A[i+1]-AF_A[i]), q = (T)=>T[i]+(T[i+1]-T[i])*u; L = L*(1-w)+sg*q(AF_L)*(a<0?0.75:1)*w; C = C*(1-w)+q(AF_C)*w; M = M*(1-w)+sg*q(AF_M)*(a<0?0.6:1)*w; }
+  _afv[0] = L; _afv[1] = C; _afv[2] = M; return _afv; }
 function flightStep(s, disc, dt, wind){
+  if (s.mode) return edgeStep(s, disc, dt, wind);   // rollers and hammers fly on their edge
+  s.t = (s.t||0) + dt; const v = s.v, W = windAt(s.p[1], wind, s.t), rx = v[0]-W[0], ry = v[1], rz = v[2]-W[1], sp = Math.hypot(rx,ry,rz) || 1e-6, ex = rx/sp, ey = ry/sp, ez = rz/sp;
+  if (s.u0 == null) s.u0 = Math.max(4, Math.hypot(v[0],v[1],v[2]));
+  // the axis of the disc in space; rebuilt when a tree, a chain or the release sets the lean anew
+  let n = s.ax; if (!n || s._r !== s.roll || s._q !== s.pitch){ const hv = Math.hypot(v[0],v[2]); if (hv > 0.3 || s.hx == null){ s.hx = hv ? v[0]/hv : 0; s.hz = hv ? v[2]/hv : 1; } const sq = Math.sin(s.pitch), cq = Math.cos(s.pitch), sr = Math.sin(s.roll), cr = Math.cos(s.roll); n = s.ax = [-s.hx*sq*cr + s.hz*sr, cq*cr, -s.hz*sq*cr - s.hx*sr]; }
+  const vn = ex*n[0]+ey*n[1]+ez*n[2], al = Math.asin(Math.max(-1,Math.min(1,-vn))), K = aero(disc, al*57.29578), Q = 0.5*PHY.rho*AF_S*sp*sp;
+  let lx = n[0]-vn*ex, ly = n[1]-vn*ey, lz = n[2]-vn*ez; const ll = Math.hypot(lx,ly,lz) || 1, L = Q*K[0]/PHY.m/ll, D = Q*K[1]/PHY.m;
+  v[0] += (L*lx - D*ex)*dt; v[1] += (L*ly - D*ey - PHY.g)*dt; v[2] += (L*lz - D*ez)*dt;
+  s.p[0] += v[0]*dt; s.p[1] += v[1]*dt; s.p[2] += v[2]*dt;
+  // gyroscope: a push that would lift the nose leans the disc over instead, a quarter turn later; more spin, slower lean
+  let fx = ex-vn*n[0], fy = ey-vn*n[1], fz = ez-vn*n[2]; const fl = Math.hypot(fx,fy,fz) || 1; fx /= fl; fy /= fl; fz /= fl;
+  const om = AF_AR*(s.spinF||1)*s.u0/AF_R*Math.exp(-0.04*s.t), k = Q*AF_D*K[2]/(AF_IZ*om)*s.h*dt;
+  const nx = n[0]+k*(n[1]*fz-n[2]*fy), ny = n[1]+k*(n[2]*fx-n[0]*fz), nz = n[2]+k*(n[0]*fy-n[1]*fx), nl = Math.hypot(nx,ny,nz); n[0] = nx/nl; n[1] = ny/nl; n[2] = nz/nl;
+  // lean and nose seen along the way it travels
+  { const hv = Math.hypot(v[0],v[2]); if (hv > 1){ s.hx = v[0]/hv; s.hz = v[2]/hv; } }
+  s.held = true; s.roll = Math.asin(Math.max(-1,Math.min(1, n[0]*s.hz-n[2]*s.hx))); s.pitch = Math.atan2(-(n[0]*s.hx+n[2]*s.hz), n[1]); s._r = s.roll; s._q = s.pitch;
+  s.speed = sp; s.alpha = al; return s;
+}
+function edgeStep(s, disc, dt, wind){
   s.t = (s.t||0) + dt;
   const Wd = windAt(s.p[1], wind, s.t), wx = Wd[0], wz = Wd[1];
   const rvx = s.v[0]-wx, rvy = s.v[1], rvz = s.v[2]-wz;
@@ -9035,7 +9065,7 @@ function release(){
 function inPond(x,z){ if (world.wet) return world.wet(x,z); const P=world.pond; return P && ((x-P.x)/P.rx)**2 + ((z-P.z)/P.rz)**2 < 1; }
 
 // spin rate (rad/s) from the advance ratio: ≈48 % on a backhand, ≈32 % on a forehand (72 mph ≈ 1400 rpm)
-function spinRate(f){ const back = (S.remote ? S.remote.hand : S.set.hand)!=='L' ? f.h > 0 : f.h < 0; return (back ? 0.48 : 0.32) * (f.spinF ? Math.min(1.05, f.spinF/(back ? 1 : 0.84)) : 1) * f.v0 / 0.1055; }
+function spinRate(f){ if (!f.mode) return AF_AR*(f.spinF||1)*f.v0/AF_R; const back = (S.remote ? S.remote.hand : S.set.hand)!=='L' ? f.h > 0 : f.h < 0; return (back ? 0.48 : 0.32) * (f.spinF ? Math.min(1.05, f.spinF/(back ? 1 : 0.84)) : 1) * f.v0 / 0.1055; }
 function flightUpdate(dt){
   const f = S.fl; if (!f || f.done) return;
   const STEP = 1/240; f.acc = (f.acc||0) + dt;
@@ -9539,7 +9569,7 @@ function fmtScore(v){ return v===0 ? '+0' : (v>0?'+':'')+v; }
 let LA_MIN=-4, LA_MAX=35;
 function laRange(){ const dh = !S.remote && puttOn() ? basketDh() : 0; LA_MIN = dh < -0.9 ? -36 : -4; LA_MAX = dh > 0.9 ? 50 : 35; if (S.set.launch < LA_MIN || S.set.launch > LA_MAX) S.set.launch = clamp(S.set.launch, LA_MIN, LA_MAX); }   // a steep slope below or above the basket needs a wider range
 function launchRad(){ return clamp(S.set.launch,LA_MIN,LA_MAX)*D2R; }
-const puttLaunch = (d)=>{ const dh = world && S.lie ? basketDh() : 0, q = Math.max(2,d), b = d <= 14 ? clamp(4.5+1.35*d-0.025*d*d, 6, 22) : 18.5-3.5*Math.min(1,(d-14)/14);   // long putts go on a flatter, faster line
+const puttLaunch = (d)=>{ const dh = world && S.lie ? basketDh() : 0, q = Math.max(2,d), b = d <= 9 ? clamp(4.5+1.35*d-0.025*d*d, 6, 22) : 14.6-5.1*Math.min(1,(d-9)/19);   // long putts go on a flatter, faster line
    if (Math.abs(dh) < 0.12) return Math.round(b); return Math.round(dh < 0 ? clamp(b+Math.atan2(dh,q)/D2R*1.15, -36, 22) : clamp(Math.max(b+Math.atan2(dh,q)/D2R*0.8, Math.atan2(2.15*(dh-0.28),q)/D2R), 6, 50)); };   // measured on the footage: a high, floating putt that drops into the chains
 function caddiePower(){
   // power so the disc reaches the basket at chain height (short) or lands at it (long); flat ground, no wind
