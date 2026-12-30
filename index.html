@@ -9856,21 +9856,21 @@ let dDrag=false, dLastTap=0;
 const dFromX = (x)=>{ const r=$('dTrack').getBoundingClientRect(); const f=clamp((x-r.left)/r.width,0,1); setAim(Math.round(dirFromF(f)*2)/2); };
 $('dTrack').addEventListener('pointerdown', e=>{ e.preventDefault(); const now=performance.now(); if (now-dLastTap<300){ setAim(0); dLastTap=0; return; } dLastTap=now; dDrag=true; dFromX(e.clientX); });
 window.addEventListener('pointermove', e=>{ if (dDrag) dFromX(e.clientX); });
-window.addEventListener('pointerup', ()=>{ dDrag=false; });
+for (const n of ['pointerup','pointercancel']) window.addEventListener(n, ()=>{ dDrag=false; });
 bindHold($('tL'), ()=>setTilt(tiltVal()-1));
 bindHold($('tR'), ()=>setTilt(tiltVal()+1));
 let tDrag=false;
 const tFromX = (x)=>{ const r=$('tTrack').getBoundingClientRect(); const f=clamp((x-r.left)/r.width,0,1); const A=tiltCfg(); setTilt(A.min + f*(A.max-A.min)); };
 $('tTrack').addEventListener('pointerdown', e=>{ e.preventDefault(); tDrag=true; tFromX(e.clientX); });
 window.addEventListener('pointermove', e=>{ if (tDrag) tFromX(e.clientX); });
-window.addEventListener('pointerup', ()=>{ if (tDrag){ tDrag=false; toast(tiltLabel()+' · '+tiltInfo().txt); } });
+for (const n of ['pointerup','pointercancel']) window.addEventListener(n, ()=>{ if (tDrag){ tDrag=false; toast(tiltLabel()+' · '+tiltInfo().txt); } });
 bindHold($('hUp'), ()=>setLaunch(S.set.launch+1));
 bindHold($('hDn'), ()=>setLaunch(S.set.launch-1));
 let hDrag=false;
 const hFromY = (y)=>{ const r=$('hTrack').getBoundingClientRect(); const f=1-clamp((y-r.top)/r.height,0,1); setLaunch(LA_MIN + f*(LA_MAX-LA_MIN)); };
 $('hTrack').addEventListener('pointerdown', e=>{ e.preventDefault(); hDrag=true; hFromY(e.clientY); });
 window.addEventListener('pointermove', e=>{ if (hDrag) hFromY(e.clientY); });
-window.addEventListener('pointerup', ()=>{ hDrag=false; });
+for (const n of ['pointerup','pointercancel']) window.addEventListener(n, ()=>{ hDrag=false; });
 $('handBtn').addEventListener('click', ()=>{ if (S.state!=='aim') return; S.set.hand = S.set.hand==='R'?'L':'R'; saveSet(); refreshRig(); updateUI(); toast((S.set.hand==='R'?'Ręka prawa':'Ręka lewa')+' · '+tiltLabel()+': '+tiltInfo().txt); });
 function styleDefaults(v){
   if (v==='putt') S.set.tech = S.set.tech; // putt is technique-neutral (push/spin putt)
@@ -9924,35 +9924,43 @@ function renderDrag(x,y){
   $('dragFill').style.width = (p*100)+'%'; $('dragFill').style.background = dragColor(p);
   const t=$('dragTick'); if (S.caddieVal==null){ t.style.display='none'; } else { t.style.display='block'; t.style.left = Math.min(99,S.caddieVal)+'%'; }
 }
+// length of a full pull: 30% of the screen, less when the finger starts low, so 100% can always be reached
+const pullLen = (y0)=>{ const H = window.innerHeight; return clamp(H*0.955-y0, H*0.15, H*0.3); };
+function dragTo(d){
+  const dy = d.y - d.y0, dx = d.x - d.x0, f = clamp(dy/d.len, 0, 1);
+  if (puttOn()){ S.puttM = f*puttScale(); S.set.power = S.puttM < 0.4 ? 0 : puttPower(S.puttM); } else S.set.power = f;
+  // sideways = fine direction correction (dead zone so a straight pull does not change the aim)
+  const sx = Math.sign(dx)*Math.max(0, Math.abs(dx) - 16);
+  setAimLight(d.off0 - sx*0.03);
+}
 canvas.addEventListener('pointerdown', e=>{
   if (S.state!=='aim') return;
+  // a palm or a second finger must not restart a pull; it takes over only from a finger that has not pulled yet
+  const od = drag; if (od && !e.isPrimary && od.id !== e.pointerId && Math.hypot(od.x-od.x0, od.y-od.y0) > 10) return;
+  dDrag = tDrag = hDrag = mtDrag = false;
   initAudio();
-  drag = { x0:e.clientX, y0:e.clientY, off0:S.aimOff, p0:S.set.power, x:e.clientX, y:e.clientY, t0:performance.now() };
+  drag = { id:e.pointerId, len:pullLen(e.clientY), x0:e.clientX, y0:e.clientY, off0:od ? od.off0 : S.aimOff, p0:od ? od.p0 : S.set.power, x:e.clientX, y:e.clientY, t0:performance.now() };
   S.set.power = 0; S.puttM = 0; $('coach').classList.add('hide'); S.coached = true;
   $('dragHud').classList.remove('hide'); updatePreview(); renderDrag(e.clientX, e.clientY);
   try { canvas.setPointerCapture(e.pointerId); } catch(_){}
 });
 canvas.addEventListener('pointermove', e=>{
-  if (!drag) return; drag.x=e.clientX; drag.y=e.clientY;
+  if (!drag || e.pointerId !== drag.id) return; drag.x=e.clientX; drag.y=e.clientY;
   if (dragRAF) return;
   dragRAF = requestAnimationFrame(()=>{
     dragRAF = 0; if (!drag) return;
-    const dy = drag.y - drag.y0, dx = drag.x - drag.x0;
-    if (puttOn()){ S.puttM = clamp(dy/(window.innerHeight*0.3), 0, 1)*puttScale(); S.set.power = S.puttM < 0.4 ? 0 : puttPower(S.puttM); } else S.set.power = clamp(dy / (window.innerHeight*0.3), 0, 1);
-    // sideways = fine direction correction (dead zone so a straight pull does not change the aim)
-    const sx = Math.sign(dx)*Math.max(0, Math.abs(dx) - 16);
-    setAimLight(drag.off0 - sx*0.03);
+    dragTo(drag);
     updatePreview(); renderDrag(drag.x, drag.y); drawMinimap();
   });
 });
-function endDrag(cancel){
-  if (!drag) return; const d = drag; drag = null; $('dragHud').classList.add('hide');
+function endDrag(cancel, e){
+  if (!drag || e && e.pointerId !== drag.id) return; const d = drag; if (!cancel && S.state==='aim'){ if (e){ d.x = e.clientX; d.y = e.clientY; } if (Math.hypot(d.x-d.x0, d.y-d.y0) > 10) dragTo(d); } drag = null; $('dragHud').classList.add('hide');
   const pulled = d.y - d.y0, moved = Math.hypot(d.x - d.x0, d.y - d.y0), quick = performance.now() - d.t0 < 450;
   if (!cancel && S.set.power >= 0.03 && pulled > 12){ saveSet(); throwDisc(); }
   else { S.set.power = d.p0; if (!(cancel || moved > 10 || !quick) && tapAim(d.x0, d.y0)) return; updateUI(); }
 }
-canvas.addEventListener('pointerup', ()=>endDrag(false));
-canvas.addEventListener('pointercancel', ()=>endDrag(true));
+canvas.addEventListener('pointerup', (e)=>endDrag(false, e));
+for (const n of ['pointercancel','lostpointercapture']) canvas.addEventListener(n, (e)=>endDrag(true, e));
 window.addEventListener('keydown', e=>{
   if (e.target && e.target.tagName==='INPUT') return;
   if (e.key==='v' || e.key==='V'){ const ks=Object.keys(CAM_VIEWS); setCam('view', ks[(ks.indexOf(S.cam.view)+1)%ks.length]); return; }
