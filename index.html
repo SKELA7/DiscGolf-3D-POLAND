@@ -245,6 +245,15 @@ button.li{cursor:pointer}
 .codeBox b{display:block;font-size:34px;letter-spacing:.3em;color:#12382c;margin:2px 0}.codeBox small{font-size:11px}
 .conn{font-size:11px;font-weight:700;color:var(--mu)}.conn.ok{color:#0c7a3c}
 /* online HUD */
+#psB{position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:6;height:52px;box-sizing:border-box;padding:4px 9px;display:flex;align-items:center;gap:9px;font:600 12px/1.2 Inter,sans-serif;color:var(--ink);white-space:nowrap}#psB .psP{position:absolute;left:0;top:calc(100% + 5px);background:rgba(255,255,255,.92);border-radius:11px;padding:5px 10px;font:700 12.5px/1.2 Inter,sans-serif}#psB.hide,#psEnd.hide{display:none}#psB small{display:block;font-size:11px;color:var(--mu);margin-bottom:3px}#psB .psd{font:800 25px/1 Pop,Inter,sans-serif}#psB .psR{text-align:right;min-width:0}#psB .psR b{font:800 17px/1.1 Pop,Inter,sans-serif}
+#psB .psM{display:flex;align-items:center;gap:3px;margin-left:-4px}#psB .psM b{font:800 21px/1 Pop,Inter,sans-serif;min-width:50px;text-align:center}#psB button{width:36px;height:44px;flex:none;padding:0;border:0;border-radius:12px;background:#e3eee4;color:var(--ink);font:700 22px/1 Inter,sans-serif;cursor:pointer;display:grid;place-items:center}#psB .psA{margin-right:-4px}#psB .psA svg{width:21px;height:21px}
+.psD{display:flex;gap:3px}.psD i{width:13px;height:13px;flex:none;border-radius:50%;box-sizing:border-box;border:2px solid #b8c9bd}.psD i.y{background:#3fae4a;border-color:#3fae4a}.psD i.x{border-color:#e2573d;background:linear-gradient(45deg,transparent 42%,#e2573d 42% 58%,transparent 58%)}
+@media (max-width:384px){#psB{gap:7px;padding:4px 7px}#psB .psd{font-size:21px}.psD i{width:12px;height:12px}#psB small{font-size:10.5px}#psB .psR b{font-size:16px}}
+body.psOn #hud .hc{visibility:hidden}body.psOn #minimap{display:none}
+#psEnd{text-align:center;max-height:calc(100vh - 40px);overflow-y:auto}#psT{font:700 16px/1.2 Inter,sans-serif;color:var(--mu)}#psS{font:800 46px/1.1 Pop,Inter,sans-serif;margin:2px 0}#psS small{font-size:20px}#psI{font:600 15px/1.3 Inter,sans-serif}#psI.rec{color:#1f7d33;font-weight:800}#psX{font:600 13.5px/1.4 Inter,sans-serif;color:var(--mu);margin:8px 0 12px}
+#psL{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:10px 0 0}#psL span{border-radius:10px;padding:5px 2px;background:#e9efe8;font:600 11.5px/1.2 Inter,sans-serif;color:var(--ink)}#psL b{display:block;font:800 16px/1.1 Pop,Inter,sans-serif}#psL .k5{background:#8fd694}#psL .k4{background:#bfe6b8}#psL .k3{background:#dcefcf}#psL .k1,#psL .k0{background:#f6d5cb}
+.psC{display:block;width:100%;text-align:left;border:0;border-radius:18px;padding:14px 16px;margin:0 0 10px;background:#fff6d8;color:var(--ground);cursor:pointer;font:500 14px/1.4 Inter,sans-serif}.psC b{display:block;font:800 19px/1.2 Pop,Inter,sans-serif;margin-bottom:3px}.psC span{display:block}.psC em{display:block;font-style:normal;font-weight:700;margin-top:6px}.psC.go{background:#ffcd1a}
+.psS{background:#fff6d8;color:var(--ground);border-radius:18px;padding:10px 14px}.psS div{display:grid;grid-template-columns:44px 1fr 44px 58px;align-items:center;gap:8px;padding:4px 0;font:600 13.5px/1.2 Inter,sans-serif}.psS i{height:9px;border-radius:6px;background:rgba(18,56,44,.14);overflow:hidden}.psS u{display:block;height:100%;background:#3fae4a;border-radius:6px}.psS b{text-align:right}.psS small{text-align:right;font-size:12.5px;opacity:.75}
 #mpBoard{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:4;max-width:min(544px,calc(100vw - 16px));width:fit-content;margin:0 auto;display:flex;gap:3px;padding:3px;box-sizing:border-box;border-radius:12px;pointer-events:none;font-size:12px}#mpBoard.hide,body.setOpen.aimOn #mpBoard{display:none}
 #mpBoard .r{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:5px;padding:3px 7px;border-radius:9px}
 #mpBoard.many .r{flex:1 1 0;display:grid;grid-template-columns:9px auto 1fr;column-gap:5px;row-gap:1px;padding:3px 6px}#mpBoard.many{width:auto}#mpBoard.many .r span{grid-column:2/4}#mpBoard.many .r em{grid-column:2}#mpBoard.many .r em+em{grid-column:3}@media (max-width:380px){#bar.mini #sumThrow b{font-size:12px}#bar.mini #setTog{flex-basis:52px}}
@@ -743,6 +752,8 @@ body.uAll.setOpen:not(.peek) #toast{top:calc(env(safe-area-inset-top) + 64px)}bo
 <div id="chPop" aria-live="polite"></div>
 <div id="chBox" class="hide" role="dialog" aria-labelledby="chT"><div class="chH"><h3 id="chT">Czat przy stole</h3><button id="chX" aria-label="Zamknij czat">✕</button></div><div id="chL"></div><div id="chQ"><button>Ładny rzut!</button><button>Brawo!</button><button>Szkoda</button><button>Powodzenia</button><button>Twoja kolej</button><button>Dzięki za grę</button></div><form id="chF"><input id="chI" maxlength="140" autocomplete="off" enterkeyhint="send" aria-label="Wiadomość" placeholder="Napisz wiadomość"><button class="btn" type="submit">Wyślij</button></form></div>
 <div id="toast" class="card hide"></div>
+<div id="psB" class="card hide"></div>
+<div id="psEnd" class="modal card hide" role="dialog" aria-labelledby="psT"><div id="psT"></div><div id="psS"></div><div id="psI"></div><div id="psL"></div><div id="psX"></div><button class="btn" id="psAgain">Jeszcze raz</button><button class="btn ghost" id="psOut">Putt stacja</button></div>
 <div id="mpBoard" class="card hide"></div>
 <div id="mpTurn" class="card hide"></div>
 <div id="mpHole" class="hide"><div id="mpHoleIn" class="card"><h2 id="mpHoleT"></h2><div id="mpHoleL" class="list"></div><div class="cNote" id="mpHoleN"></div><button class="btn hide" id="mpMenuBtn">MENU</button></div></div>
@@ -768,6 +779,7 @@ body.uAll.setOpen:not(.peek) #toast{top:calc(env(safe-area-inset-top) + 64px)}bo
   </div>
   <div class="mScreen hide" id="m_list"><div class="mHead"><button class="mBack">‹</button><h2>Pola w Polsce</h2></div><div class="mBody" id="ltBody"></div></div>
   
+<div class="mScreen hide" id="m_putt"><div class="mHead"><button class="mBack">‹</button><h2>Putt stacja</h2></div><div class="mBody" id="ptBody"></div></div>
 <div class="mScreen hide" id="m_cal"><div class="mHead"><button class="mBack">‹</button><h2 id="calT">Sezon 2026</h2></div><div class="mBody" id="calBody"></div></div>
   <div class="mScreen hide" id="m_liga"><div class="mHead"><button class="mBack">‹</button><h2>Ligi klubowe</h2></div><div class="mBody" id="lgBody"></div></div>
   <div class="mScreen hide" id="m_newl"><div class="mHead"><button class="mBack">‹</button><h2>Własna liga</h2></div><div class="mBody" id="nlBody"></div><div class="mBottom"><button class="btn" id="nlGo">Załóż ligę</button></div></div>
@@ -10393,7 +10405,7 @@ setMarkerLook(INV.marker);
 S.round = null;
 // The running round: course, holes, score, wind and where the disc lies. Written at every address, after every landed throw and at every holed disc; taken away when the score card is shown.
 const RUNK = 'dg3d_run';
-function runSave(ph, lie){ const R = S.round; if (!R || R.mp || MP.on || S.remote) return; const L = lie||S.lie, n2 = (v)=>Math.round(v*100)/100; try { localStorage.setItem(RUNK, JSON.stringify({ v:1, c:R.course, l:R.list, i:R.i, sc:R.list.map(k=>S.scores[k]==null?null:S.scores[k]), st:S.strokes, x:n2(L.x), z:n2(L.z), m:L.m?1:0, ph, mp:S.mPass|0, w:S.wind, car:R.career?R.career.id:null, cmp:R.comp?R.comp.id:null, t:Date.now() })); } catch(e){} }
+function runSave(ph, lie){ const R = S.round; if (!R || R.mp || R.ps || MP.on || S.remote) return; const L = lie||S.lie, n2 = (v)=>Math.round(v*100)/100; try { localStorage.setItem(RUNK, JSON.stringify({ v:1, c:R.course, l:R.list, i:R.i, sc:R.list.map(k=>S.scores[k]==null?null:S.scores[k]), st:S.strokes, x:n2(L.x), z:n2(L.z), m:L.m?1:0, ph, mp:S.mPass|0, w:S.wind, car:R.career?R.career.id:null, cmp:R.comp?R.comp.id:null, t:Date.now() })); } catch(e){} }
 function runClear(){ try { localStorage.removeItem(RUNK); } catch(e){} }
 function runLoad(){ let q = null; try { q = JSON.parse(localStorage.getItem(RUNK)||'null'); } catch(e){} const num = (v)=>typeof v==='number' && isFinite(v);
   if (!q || q.v!==1 || !COURSES[q.c] || !Array.isArray(q.l) || !q.l.length || !Array.isArray(q.sc) || !q.l.every(k=>Number.isInteger(k) && COURSES[q.c].holes[k]) || !(q.i>=0 && q.i<q.l.length) || !num(q.st) || !num(q.x) || !num(q.z)) return null;
@@ -10414,6 +10426,7 @@ function runResume(){ const q = runLoad(); if (!q){ runClear(); showScreen('main
 function runApply(q){ S.strokes = q.st; S.mPass = q.mp|0; if (q.w && isFinite(q.w.sp)) S.wind = Object.assign({}, q.w); S.lie = q.m ? { x:q.x, z:q.z, m:1 } : { x:q.x, z:q.z }; S.aimOff = laneAim(); S.fl = null; S.clip = null; S.resumed = q.st > 0; if (onTee()) return; const d = distToBasket();
   if (d <= PUTT_FROM){ S.set.style='putt'; puttKind(d); S.set.disc=bestDisc('putter'); S.set.launch=puttLaunch(d); S.set.angle='flat'; } else { if (d < 45) S.set.disc = bestDisc(d < 28 ? 'putter' : 'mid'); S.set.style = d < 60 ? 'stand' : 'xstep'; if (S.set.launch < 4 || S.set.launch > 20) S.set.launch = 10; } S.set.disc = bestDisc(S.set.disc); setDiscLook(S.set.disc); }
 function startRound(courseKey, list, career, comp){
+  PUTT.stop();
   COURSE = COURSES[courseKey]; HOLES = COURSE.holes; applyEnv(COURSE.env);
   S.round = { course:courseKey, list, i:0, career:career||null, comp:comp||null, windMul: career ? career.windMul : comp ? comp.wind : 1 };
   S.scores = []; S.resR = null; $('crsGo').textContent = 'Rozpocznij rundę'; if (comp){ S.round.i = comp.i; S.scores = comp.sc; }
@@ -10749,7 +10762,7 @@ $('scMenuBtn').addEventListener('click', ()=>{ UI.score.classList.add('hide'); o
 // the phone took the graphics away: the picture stands still until it comes back, the round is already saved
 canvas.addEventListener('webglcontextlost', (e)=>{ e.preventDefault(); $('gfxLost').classList.remove('hide'); }); canvas.addEventListener('webglcontextrestored', ()=>$('gfxLost').classList.add('hide')); $('glGo').addEventListener('click', ()=>location.reload());
 // pause
-$('pauseBtn').addEventListener('click', ()=>{ if (!S.round) return; obShow(); $('pause').classList.remove('hide'); $('psHole').classList.toggle('hide', MP.on || !!S.round.comp); $('psMenu').textContent = MP.on ? 'Opuść grę online' : 'Menu główne'; $('psTitle').textContent = (S.round.career ? S.round.career.name+' · ' : S.round.comp ? S.round.comp.name+', ' : '') + COURSE.name; });
+$('pauseBtn').addEventListener('click', ()=>{ if (!S.round) return; obShow(); $('pause').classList.remove('hide'); $('psHole').classList.toggle('hide', MP.on || PUTT.on || !!S.round.comp); $('psMenu').textContent = MP.on ? 'Opuść grę online' : PUTT.on ? 'Wyjdź z putt stacji' : 'Menu główne'; $('psTitle').textContent = (S.round.career ? S.round.career.name+' · ' : S.round.comp ? S.round.comp.name+', ' : '') + COURSE.name; });
 $('psResume').addEventListener('click', ()=>$('pause').classList.add('hide'));
 function renderGfx(){ document.querySelectorAll('#gfxSeg button').forEach(b=>b.classList.toggle('on', b.dataset.g === GFX_KEY)); }
 document.querySelectorAll('#gfxSeg button').forEach(b=>b.addEventListener('click', ()=>{
@@ -10762,10 +10775,10 @@ document.querySelectorAll('#gfxSeg button').forEach(b=>b.addEventListener('click
 }));
 renderGfx();
 $('psHole').addEventListener('click', ()=>{ if (MP.on) return; $('pause').classList.add('hide'); hideCards(); UI.fade.classList.add('on'); setTimeout(()=>{ startHole(S.hole); UI.fade.classList.remove('on'); }, 380); });
-$('psMenu').addEventListener('click', ()=>{ $('pause').classList.add('hide'); hideCards(); if (MP.on || MP.room) leaveTable(); openMenu('main'); if (runLoad()) toast('Runda zapisana. Wrócisz do niej przyciskiem Kontynuuj'); });
+$('psMenu').addEventListener('click', ()=>{ $('pause').classList.add('hide'); hideCards(); if (PUTT.on){ PUTT.stop(); openMenu('putt'); return; } if (MP.on || MP.room) leaveTable(); openMenu('main'); if (runLoad()) toast('Runda zapisana. Wrócisz do niej przyciskiem Kontynuuj'); });
 
 // menu
-function openMenu(screen){ S.roomNew = true;
+function openMenu(screen){ S.roomNew = true; PUTT.stop();
   S.state = 'menu'; S.round = null; showPanel(false); hideCards(); $('intro').classList.add('hide');
   $('hud').classList.add('hide'); $('minimap').classList.add('hide');
   $('menu').classList.remove('hide');
@@ -10805,7 +10818,7 @@ function renderFree(){
   $('fBest').textContent = (whole ? '' : `Par ${par}, ${pick.reduce((a,i)=>a+C.holes[i].len,0)} m`) + (best!=null ? `${whole?'':' · '}Rekord: ${best} (${fmtScore(best-par)})` : '');
 }
 $('fPlay').addEventListener('click', ()=>{ initAudio(); const C=COURSES[freeSel]; startRound(freeSel, freeSet.length ? freeSet.slice() : C.holes.map((_,i)=>i), null); });
-document.querySelectorAll('.mBack').forEach(b=>b.addEventListener('click', ()=>{ closeDisc(); const c = b.closest('.mScreen').id; if (c==='m_comp') return showScreen(compBack); if (c==='m_room' && ROOM.back()) return; if (c==='m_shop' || c==='m_bag' || c==='m_rank' || c==='m_map' && S.mapRoom){ S.mapRoom = false; return showScreen('room'); } showScreen(c==='m_free' ? freeBack : c==='m_map' || c==='m_liga' ? 'mode' : c==='m_newl' ? 'liga' : c==='m_list' || c==='m_cal' ? 'map' : c==='m_club' ? 'player' : c==='m_player' && !PROF.done ? 'club' : 'main'); }));
+document.querySelectorAll('.mBack').forEach(b=>b.addEventListener('click', ()=>{ closeDisc(); const c = b.closest('.mScreen').id; if (c==='m_comp') return showScreen(compBack); if (c==='m_room' && ROOM.back()) return; if (c==='m_shop' || c==='m_bag' || c==='m_rank' || c==='m_map' && S.mapRoom){ S.mapRoom = false; return showScreen('room'); } showScreen(c==='m_putt' ? 'mode' : c==='m_free' ? freeBack : c==='m_map' || c==='m_liga' ? 'mode' : c==='m_newl' ? 'liga' : c==='m_list' || c==='m_cal' ? 'map' : c==='m_club' ? 'player' : c==='m_player' && !PROF.done ? 'club' : 'main'); }));
 
 function showIntro(){
   S.state='intro'; S.introT=0; showPanel(false); hideCards();
@@ -11176,10 +11189,10 @@ function showScreen(id){
   if (id==='main' && PROF.done && OUT.fig!=='1' && !S.remote){ OUT.fig = '1'; saveOut(); id = 'player'; setTimeout(()=>toast('Wybierz postać i dopasuj ją do siebie'), 500); }
   if (id==='main' || id==='mode'){ S.rmPlay = id==='mode'; id = 'room'; }
   const tt = false; document.querySelectorAll('.mScreen').forEach(el=>el.classList.toggle('hide', el.id!=='m_'+(tt?'main':id))); if (tt) TITLE.show(id); else if (TITLE.on) TITLE.leave();
-  S.mapOn = id==='map'; S.menuZoom = id==='player' || id==='club'; $('menu').classList.toggle('player', S.menuZoom); { const m = $('menu'), dc = { career:['#f0457c','#c8215a'], online:['#2fa4ee','#0f7cc6'], rank:['#8a6cf0','#6545cf'], shop:['#1dbfa8','#0b9583'], bag:['#ff6a4a','#dd3f20'], cal:['#2fa4ee','#0f7cc6'], liga:['#8a6cf0','#6545cf'], newl:['#8a6cf0','#6545cf'], comp:compSel==='mp' ? ['#ff6a4a','#dd3f20'] : /^l_/.test(compSel||'') ? ['#8a6cf0','#6545cf'] : ['#2fa4ee','#0f7cc6'] }[id] || ['#9bcb2d','#73a30f']; m.classList.toggle('solid', !['main','mode','map','player','club','room'].includes(id)); S.noDraw = !S.menuZoom; m.dataset.s = id!=='comp' ? id : compSel==='mp' ? 'compmp' : /^l_/.test(compSel||'') ? 'compl' : 'comp'; m.style.setProperty('--da',dc[0]); m.style.setProperty('--db',dc[1]); }
+  S.mapOn = id==='map'; S.menuZoom = id==='player' || id==='club'; $('menu').classList.toggle('player', S.menuZoom); { const m = $('menu'), dc = { career:['#f0457c','#c8215a'], online:['#2fa4ee','#0f7cc6'], rank:['#8a6cf0','#6545cf'], putt:['#1dbfa8','#0b9583'], shop:['#1dbfa8','#0b9583'], bag:['#ff6a4a','#dd3f20'], cal:['#2fa4ee','#0f7cc6'], liga:['#8a6cf0','#6545cf'], newl:['#8a6cf0','#6545cf'], comp:compSel==='mp' ? ['#ff6a4a','#dd3f20'] : /^l_/.test(compSel||'') ? ['#8a6cf0','#6545cf'] : ['#2fa4ee','#0f7cc6'] }[id] || ['#9bcb2d','#73a30f']; m.classList.toggle('solid', !['main','mode','map','player','club','room'].includes(id)); S.noDraw = !S.menuZoom; m.dataset.s = id!=='comp' ? id : compSel==='mp' ? 'compmp' : /^l_/.test(compSel||'') ? 'compl' : 'comp'; m.style.setProperty('--da',dc[0]); m.style.setProperty('--db',dc[1]); }
   if (id==='room') ROOM.show(); else ROOM.off();
   if (id==='map') renderMap(); if (id==='club') renderClub(); if (id==='list') renderList(); if (id==='cal') renderCal(); if (id==='liga') renderLiga(); if (id==='newl') renderNewl(); if (id==='comp') renderComp();
-  if (id==='main') renderMain(); if (id==='shop') renderShop(); if (id==='bag') renderBag(); if (id==='free') renderFree(); if (id==='career') renderCareer(); if (id==='player'){ PLV.yaw = null; if (!!PLV.zoom !== (PLV.tab==='face')) $('plZoom').click(); renderPlayer(); } if (id==='rank') renderRank(); if (id==='online') renderOnline();
+  if (id==='main') renderMain(); if (id==='shop') renderShop(); if (id==='bag') renderBag(); if (id==='free') renderFree(); if (id==='career') renderCareer(); if (id==='player'){ PLV.yaw = null; if (!!PLV.zoom !== (PLV.tab==='face')) $('plZoom').click(); renderPlayer(); } if (id==='rank') renderRank(); if (id==='online') renderOnline(); if (id==='putt') PUTT.screen();
 }
 function renderMain(){}
 let carSel = 'all';
@@ -11723,7 +11736,7 @@ const TITLE = (()=>{
   function list(level){
     if (level==='mode'){ const L = Object.keys(CMP.act).map(id=>[id,compOf(id),CMP.act[id]]).filter(a=>a[1]).slice(-2).reverse().map(([id,c,st])=>({ cls:'mdC', d:{ c:id }, b:c.name, s:`Graj dalej: ${c.type==='liga'?'spotkanie':'runda'} ${st.res.length+1} z ${st.rd.length}`, c:C.sun, go:()=>openComp(id,'mode') }));
       const mk = (m,b,s,c,go)=>({ cls:'mdR', d:{ m }, b, s, c, go }), dn = EVS.filter(e=>CMP.done[e.id]).length, mp = CMP.done.mp;
-      return L.concat([ mk('free','Luźna gra','Dowolne pole, zero presji',L.length?C.cream:C.sun,()=>toMap('free')), mk('pdga','Turnieje PDGA',dn?`Rozegrane: ${dn+(mp?1:0)} z ${EVS.length+1}`:`${EVS.length+1} prawdziwych turniejów`,C.coral,()=>toMap('pdga')), mk('mp','Mistrzostwa Polski',mp?`Twoje miejsce: ${mp.p}`:'Raz w sezonie, trzy rundy',C.cream,()=>openComp('mp','mode')), mk('liga','Ligi klubowe','Letnie i zimowe, na punkty',C.sky,()=>showScreen('liga')), mk('train','Trening','Sześć dołków na rozgrzewkę',C.mint,()=>{ freeSel='park'; freeSet = []; freeBack='mode'; showScreen('free'); }) ]); }
+      return L.concat([ mk('free','Luźna gra','Dowolne pole, zero presji',L.length?C.cream:C.sun,()=>toMap('free')), mk('pdga','Turnieje PDGA',dn?`Rozegrane: ${dn+(mp?1:0)} z ${EVS.length+1}`:`${EVS.length+1} prawdziwych turniejów`,C.coral,()=>toMap('pdga')), mk('mp','Mistrzostwa Polski',mp?`Twoje miejsce: ${mp.p}`:'Raz w sezonie, trzy rundy',C.cream,()=>openComp('mp','mode')), mk('liga','Ligi klubowe','Letnie i zimowe, na punkty',C.sky,()=>showScreen('liga')), mk('putt','Putt stacja','Rozgrzewka, JYLY i drabinka',C.sky,()=>showScreen('putt')), mk('train','Trening','Sześć dołków na rozgrzewkę',C.mint,()=>{ freeSel='park'; freeSet = []; freeBack='mode'; showScreen('free'); }) ]); }
     const it = (id,b,c,scr,s)=>({ id, b, c, s2:s, go:()=>showScreen(scr) });
     const rn = runLoad(); return [ ...(rn ? [{ id:'mCont', cls:'mdC', b:'Kontynuuj', s:runText(rn), c:'#a9d948', go:()=>runResume() }] : []), { id:'mFree', b:'Graj', c:C.sun, big:1, stay:1, go:()=>showScreen('mode') }, it('mCareer','Kariera',C.coral,'career',careerStars()?`★ ${careerStars()}`:''), it('mOnline','Ze znajomymi',C.cream,'online'), { id:'mRoom', b:'Pokój', c:C.sky, s2:coinTxt(INV.coins), go:()=>{ S.roomNew = true; showScreen('room'); } } ];
   }
@@ -11928,7 +11941,7 @@ const ROOM = (()=>{
 
 // ---------------- moving the saved game to another place (browser -> web page -> app): a code with everything but the uploaded club logos ----------------
 const SAVE = (()=>{
-  const KEYS = ['career','inv','comp','outfit','club','rank','set','slots','opt','start','lub','ui','panel','cam','pid','run'], HEAD = 'DG3D1.';
+  const KEYS = ['career','inv','comp','outfit','club','rank','set','slots','opt','start','lub','ui','panel','cam','pid','run','putt'], HEAD = 'DG3D1.';
   const b64 = (t)=>{ const u = new TextEncoder().encode(t); let q = ''; for (let i=0;i<u.length;i+=8192) q += String.fromCharCode.apply(null, u.subarray(i,i+8192)); return btoa(q); }, un = (t)=>new TextDecoder().decode(Uint8Array.from(atob(t), c=>c.charCodeAt(0)));
   function make(){ const o = {}; for (const k of KEYS){ let v = null; try { v = localStorage.getItem('dg3d_'+k); } catch(e){} if (v!=null) o[k] = v; } return HEAD + b64(JSON.stringify(o)); }
   function read(t){ t = String(t||'').replace(/\s+/g,''); if (!t.startsWith(HEAD)) return null; try { const o = JSON.parse(un(t.slice(HEAD.length))), out = {}; let n = 0; for (const k of KEYS) if (typeof o[k]==='string' && o[k].length < 300000){ out[k] = o[k]; n++; } return n ? out : null; } catch(e){ return null; } }
@@ -12017,6 +12030,71 @@ const CLOUD = (()=>{
   return { close, top, step, get pid(){ return id && id.pid; }, on:()=>can && navigator.onLine!==false, rank(){ st.rr = (st.rr|0)+1; keep(); step(true); } };
 })();
 // the back button of the phone in the app: closes what is on top, one step at a time; false = nothing left to close
+// ================= putt station: a practice basket with a warm-up, the JYLY putting game and a ladder =================
+// JYLY (made up by Markus Lindqvist): sets of 5 putts, the first one from 10 m. The next distance depends on how many went in: 5 -> 10 m, 4 -> 9 m ... 0 -> 5 m.
+// Every putt that goes in is worth its distance in points; 20 sets, at most 1000 points.
+const PUTT = (()=>{
+  const KEY = 'dg3d_putt', C1 = 10, HOLE = { par:2, len:10, path:[[0,0],[0,34]], basket:[0,34], half:22, seed:19, count:70 }, CRS = { key:'puttst', name:'Putt stacja', env:'park', short:'Putty', holes:[HOLE] };
+  let D = { v:1, by:{}, best:{}, n:{}, cur:null, wd:6 }; try { const q = JSON.parse(localStorage.getItem(KEY)||'null'); if (q && q.v===1) D = Object.assign(D, q); } catch(e){}
+  const save = ()=>{ try { localStorage.setItem(KEY, JSON.stringify(D)); } catch(e){} };
+  const NAME = { warm:'Rozgrzewka', jyly:'JYLY', jyly10:'JYLY krótkie', lad:'Drabinka' }, sets = (m)=>m==='jyly10' ? 10 : 20, isJ = (m)=>/^jyly/.test(m);
+  const P = { on:false, busy:false, m:null, g:null }; let lay = [], marks = null, tm = 0, ang = 0;
+  const pl = (n,a,b,c)=>n===1 ? a : n%10>1 && n%10<5 && (n%100<10||n%100>20) ? b : c;
+  // ---- the place: distance plates on the grass, the 10 m circle, a board and a bench ----
+  const plate = (t, bg, fg)=>canvasTex(128,128,(g)=>{ g.fillStyle = bg; g.beginPath(); g.arc(64,64,62,0,7); g.fill(); g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.35)'; g.stroke(); g.fillStyle = fg; g.font = '800 66px Pop,Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t,64,69); });
+  function decor(){ const G = world.group, own = (m)=>{ m.userData.own = true; return m; }; marks = new THREE.Group(); marks.position.set(world.bx,0,world.bz); G.add(marks);
+    for (let d=3;d<=20;d++){ if (d > 10 && d%5) continue; const jy = d >= 5 && d <= 10, m = own(new THREE.Mesh(new THREE.CircleGeometry(jy?0.17:0.13,28), new THREE.MeshLambertMaterial({ map:plate(String(d), jy ? '#ffcd1a' : '#f4f1e6', '#12382c'), polygonOffset:true, polygonOffsetFactor:-3 }))); m.rotation.set(-Math.PI/2,0,Math.PI); m.position.set(-0.62,0.035,-d); m.receiveShadow = true; marks.add(m); }
+    const c = own(new THREE.Mesh(new THREE.RingGeometry(C1-0.035,C1+0.035,120), new THREE.MeshLambertMaterial({ color:0xf6f4ea, transparent:true, opacity:0.85, polygonOffset:true, polygonOffsetFactor:-2 }))); c.rotation.x = -Math.PI/2; c.position.set(world.bx,0.03,world.bz); G.add(c);
+    const wood = new THREE.MeshLambertMaterial({ color:0x8a6238 }), box = (w,h,d,x,y,z,mat)=>{ const m = own(new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat||wood)); m.position.set(x,y,z); m.castShadow = m.receiveShadow = true; G.add(m); return m; };
+    const bx = world.bx+5.6, bz = world.bz+7.4, face = canvasTex(512,256,(g)=>{ g.fillStyle = '#0d2a21'; g.fillRect(0,0,512,256); g.strokeStyle = '#ffcd1a'; g.lineWidth = 10; g.strokeRect(12,12,488,232); g.textAlign = 'center'; g.fillStyle = '#ffcd1a'; g.font = '800 76px Pop,Arial'; g.fillText('PUTT STACJA',256,118); g.fillStyle = '#fff6d8'; g.font = '700 42px Pop,Arial'; g.fillText('koło 10 m',256,190); });
+    for (const o of [-0.95,0.95]) box(0.09,1.7,0.09,bx+o,0.85,bz); const b = box(2.2,1.1,0.05,bx,1.35,bz-0.06,[wood,wood,wood,wood,wood,new THREE.MeshLambertMaterial({ map:face })]); b.rotation.y = 0;
+    const x0 = world.bx-6.4, z0 = world.bz+6.2; box(1.7,0.06,0.40,x0,0.45,z0); box(1.7,0.34,0.05,x0,0.80,z0+0.22); for (const o of [-0.7,0.7]) box(0.08,0.45,0.36,x0+o,0.22,z0); }
+  // ---- discs that were already thrown in this set stay where they came to rest ----
+  function keep(){ const u = makeDiscMesh(0xffffff), q = new THREE.Quaternion(), v = new THREE.Vector3(); dressDisc(u, DISCS[S.set.disc]); u.userData.body.material.map = discSpin.userData.body.material.map; u.userData.stamp.material.map = discSpin.userData.stamp.material.map; u.userData.art.material.map = discSpin.userData.art.material.map; discSpin.getWorldQuaternion(q); discSpin.getWorldPosition(v); u.quaternion.copy(q); u.position.copy(v); u.visible = true; scene.add(u); lay.push(u); }
+  function clear(){ for (const u of lay) scene.remove(u); lay = []; }
+  // ---- one putt ----
+  const dist = ()=>P.m==='warm' ? D.wd : P.g.d;
+  function place(){ if (!P.on) return; P.busy = false; const d = dist(), a = ang; S.lie = { x:world.bx-Math.sin(a)*d, z:world.bz-Math.cos(a)*d, m:1 }; if (marks) marks.rotation.y = a; S.strokes = 0; S.mPass = 0; S.fl = null; S.clip = null; S.tap = null; S.nextLie = null; trailN = 0; trailGeo.setDrawRange(0,0);
+    if (S.set.style!=='putt'){ S.set.style = 'putt'; } if (P.m!=='warm' || d <= C1) S.set.putt = 'std'; if (P.m==='warm' && d > C1) puttKind(d); if (dType(S.set.disc)!=='putter') S.set.disc = bestDisc('putter'); S.set.launch = clamp(puttLaunch(d)+(P.dl||0), -4, 35); S.aimOff = 0; S.wind = { x:0, z:0, sp:0, a:0 };
+    resetBagSpot(S.lie.x, S.lie.z, baseYaw(), S.set.hand); setDiscLook(S.set.disc); hideCards(); enterAim(true); draw(); }
+  function done(ok){ if (!P.on || P.busy) return; P.busy = true; const d = dist(), g = P.g, k = String(d), b = D.by[k] || (D.by[k] = [0,0]); b[0]++; if (ok) b[1]++; P.dl = clamp(S.set.launch-puttLaunch(d), -8, 14); keep(); S.state = 'landed'; let wait = 520;
+    g.n++; if (ok){ g.hit++; g.run++; g.top = Math.max(g.top, g.run); } else g.run = 0;
+    if (P.m==='warm'){ g.last.push(ok?1:0); if (g.last.length > 10) g.last.shift(); if (g.n%5===0) wait = 900; }
+    else if (isJ(P.m)){ g.set.push(ok?1:0); if (ok) g.pts += d; if (g.set.length===5){ const m = g.set.reduce((x,y)=>x+y,0); g.log.push([d,m]); const nd = 5+m; wait = 1500; draw(); if (g.log.length < sets(P.m)) toast(`${m} z 5 · +${m*d} pkt · teraz ${nd} m`); g.next = nd; } }
+    else { g.set.push(ok?1:0); if (ok){ g.far = Math.max(g.far, d); g.nd = Math.min(25, d+1); } else { g.miss++; g.nd = d; } g.set = g.set.slice(-8); }
+    draw(); store(); clearTimeout(tm); tm = setTimeout(()=>{ if (!P.on) return;
+      if (P.m==='warm'){ if (g.n%5===0) clear(); } else if (isJ(P.m)){ if (g.set.length===5){ clear(); g.set = []; g.d = g.next; if (g.log.length >= sets(P.m)){ end(); return; } } } else { g.d = g.nd; if (lay.length >= 5) clear(); if (g.miss >= 3){ end(); return; } }
+      store(); place(); }, wait); }
+  const store = ()=>{ D.cur = P.m && P.m!=='warm' && P.g && P.g.n ? { m:P.m, g:P.g } : D.cur && D.cur.m!==P.m ? D.cur : null; save(); };
+  function end(){ const g = P.g, m = P.m, s = isJ(m) ? g.pts : g.far, was = D.best[m]||0, rec = s > was; if (rec) D.best[m] = s; D.n[m] = (D.n[m]||0)+1; D.cur = null; save(); S.state = 'landed'; showPanel(false); $('psB').classList.add('hide');
+    $('psT').textContent = NAME[m]; $('psS').innerHTML = isJ(m) ? `${s} <small>pkt</small>` : `${s} <small>m</small>`; $('psI').textContent = rec && was ? `Nowy rekord! Poprzedni: ${was}` : rec ? 'Twój pierwszy wynik' : `Rekord: ${was}`; $('psI').classList.toggle('rec', rec);
+    $('psX').textContent = `Trafione putty: ${g.hit} z ${g.n} (${Math.round(g.hit/g.n*100)}%)`; $('psL').innerHTML = isJ(m) ? g.log.map(([d,k])=>`<span class="k${k}"><b>${k}</b>${d} m</span>`).join('') : ''; $('psEnd').classList.remove('hide'); if (rec) SFX.clap(false); }
+  // ---- the small board in the corner ----
+  const dots = (a,n)=>{ let h = ''; for (let i=0;i<n;i++) h += `<i class="${a[i]===1?'y':a[i]===0?'x':''}"></i>`; return `<div class="psD">${h}</div>`; };
+  function draw(){ const e = $('psB'), g = P.g; if (!P.on){ e.classList.add('hide'); return; } e.classList.remove('hide'); const d = dist(); let h = '';
+    const rec = D.best[P.m], sc = (a,b)=>`<div class="psR"><small>${a}</small><b>${b}</b></div>`;
+    if (P.m==='warm') h = `<div class="psM"><button data-a="-" aria-label="Bliżej">−</button><b>${d} m</b><button data-a="+" aria-label="Dalej">+</button></div><button class="psA" data-a="r" aria-label="Putt z innej strony kosza" title="Putt z innej strony kosza"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.900"/><path d="M20.500 3v4.500H16"/></svg></button>${g.n ? `<div class="psP">${g.hit} z ${g.n} · ${Math.round(g.hit/g.n*100)}% · pod rząd ${g.run}</div>` : ''}`;
+    else if (isJ(P.m)) h = `<b class="psd">${d} m</b><div class="psQ"><small>JYLY ${Math.min(sets(P.m), g.log.length+(g.set.length===5?0:1))}/${sets(P.m)}</small>${dots(g.set,5)}</div>${sc(rec ? 'rekord '+rec : 'punkty', g.pts)}`;
+    else h = `<b class="psd">${d} m</b><div class="psQ"><small>pudła ${g.miss}/3</small>${dots([0,0,0].slice(0,g.miss),3)}</div>${sc(rec ? 'rekord '+rec+' m' : 'najdalej', g.far ? g.far+' m' : '–')}`;
+    { const q = document.querySelector('.hbtns'); if (q) e.style.maxWidth = Math.max(180, q.getBoundingClientRect().left-14)+'px'; }
+    if (e._h !== h){ e._h = h; e.innerHTML = h; } }
+  $('psB').addEventListener('pointerdown', (e)=>e.stopPropagation());
+  $('psB').addEventListener('click', (e)=>{ const b = e.target.closest('button'); if (!b || P.busy || S.state!=='aim') return; const a = b.dataset.a; if (a==='r') ang += Math.PI/3; else { const n = clamp(D.wd+(a==='+'?1:-1), 3, 25); if (n===D.wd) return; D.wd = n; P.dl = 0; save(); } clear(); place(); });
+  // ---- start / stop ----
+  const fresh = (m)=>({ d:isJ(m)?10:4, n:0, hit:0, run:0, top:0, last:[], set:[], log:[], pts:0, miss:0, far:0 });
+  function start(m, cont){ if (MP.on || MP.room) leaveTable(); initAudio(); stop(); P.m = m; P.g = cont && D.cur && D.cur.m===m ? D.cur.g : fresh(m); if (isJ(m) && P.g.set.length===5){ P.g.set = []; P.g.d = P.g.next; } if (m==='lad' && P.g.nd){ P.g.d = P.g.nd; } P.dl = 0; ang = 0;
+    COURSE = CRS; HOLES = CRS.holes; S.remote = null; prand = Math.random; S.mapOn = S.noDraw = false; if (TITLE.on) TITLE.leave(); if (typeof ROOM!=='undefined') ROOM.off(); applyOutfit(OUT); discSpin.userData.stamp.visible = disc.visible = true;
+    S.round = { course:'park', list:[0], i:0, career:null, comp:null, windMul:0, ps:true }; S.scores = []; S.hole = 0; S.resR = null; buildHole(0); decor(); P.on = true; document.body.classList.add('psOn'); $('menu').classList.add('hide'); $('hud').classList.remove('hide'); $('minimap').classList.add('hide'); UI.score.classList.add('hide'); $('pause').classList.add('hide'); $('intro').classList.add('hide'); $('psEnd').classList.add('hide'); place(); }
+  function stop(){ clearTimeout(tm); clear(); if (!P.on) return; P.on = false; marks = null; document.body.classList.remove('psOn'); $('psB').classList.add('hide'); $('psEnd').classList.add('hide'); S.round = null; }
+  $('psAgain').addEventListener('click', ()=>{ $('psEnd').classList.add('hide'); start(P.m); }); $('psOut').addEventListener('click', ()=>{ stop(); openMenu('putt'); });
+  // ---- the menu page ----
+  function screen(){ const c = D.cur, B = D.best, card = (m,t,s,r)=>`<button class="psC" data-m="${m}"><b>${t}</b><span>${s}</span>${r?`<em>${r}</em>`:''}</button>`; const T = Object.entries(D.by).map(([k,v])=>[+k,v[0],v[1]]).filter(a=>a[1] > 0).sort((a,b)=>a[0]-b[0]), N = T.reduce((a,t)=>a+t[1],0);
+    const cs = c ? `${NAME[c.m]}: ${isJ(c.m) ? `seria ${Math.min(sets(c.m), c.g.log.length+1)} z ${sets(c.m)}, ${c.g.pts} pkt` : `${c.g.nd||c.g.d} m, pudła ${c.g.miss} z 3`}` : '';
+    $('ptBody').innerHTML = (c ? `<button class="psC go" data-c="${c.m}"><b>Graj dalej</b><span>${cs}</span></button>` : '') + card('warm','Rozgrzewka','Ćwicz bez końca z odległości, którą wybierzesz: od 3 do 25 m','') + card('jyly','JYLY','20 serii po 5 puttów. Zaczynasz z 10 m, a następna odległość zależy od tego, ile trafisz. Każdy trafiony putt daje tyle punktów, z ilu metrów był','Rekord: '+(B.jyly ? B.jyly+' pkt' : 'brak')+' · maks. 1000') + card('jyly10','JYLY krótkie','Te same zasady, 10 serii','Rekord: '+(B.jyly10 ? B.jyly10+' pkt' : 'brak')+' · maks. 500') + card('lad','Drabinka','Trafisz i cofasz się o metr. Trzy pudła kończą grę. Start z 4 m','Rekord: '+(B.lad ? B.lad+' m' : 'brak'))
+      + (N ? `<div class="cap2">Twoja skuteczność</div><div class="psS">${T.map(([d,n,h])=>`<div><span>${d} m</span><i><u style="width:${Math.round(h/n*100)}%"></u></i><b>${Math.round(h/n*100)}%</b><small>${h}/${n}</small></div>`).join('')}</div>` : ''); }
+  $('ptBody').addEventListener('click', (e)=>{ const b = e.target.closest('.psC'); if (!b) return; if (b.dataset.c) start(b.dataset.c, true); else start(b.dataset.m); });
+  Object.assign(P, { done, start, stop, screen, draw, get data(){ return D; } }); return P;
+})();
 window.dgBack = ()=>{ if (CLOUD.close() || CHAT.close()) return true; const vis = (e)=>e && !e.classList.contains('hide'); if (!$('dSheet').classList.contains('hide')){ closeDisc(); return true; } if (S.roomOn && SAVE.close()) return true; if (vis($('menu'))){ const m = document.querySelector('.mScreen:not(.hide)'); if (m && m.id==='m_room') return ROOM.back(); const b = m && m.querySelector('.mBack'); if (b){ b.click(); return true; } return false; } if (vis($('pause'))){ $('psResume').click(); return true; } if (vis($('pauseBtn')) && $('pauseBtn').offsetParent){ $('pauseBtn').click(); return true; } return false; };
 
 // The player and club screens: the real 3D player stands in front of the flat scene, nothing else of the 3D world is drawn.
@@ -12243,6 +12321,7 @@ function myPid(){
   return me ? peerId(me) : (NET.uid || null);
 }
 function startMpGame(G){
+  PUTT.stop();
   MP.on = true; MP.myTurnShown = -1; CHAT.close(); CHAT.show(true); RT.keep(MP.code);
   S.mapOn = S.noDraw = false; if (TITLE.on) TITLE.leave(); discSpin.userData.stamp.visible = disc.visible = true; $('menu').classList.add('hide'); $('hud').classList.remove('hide'); $('minimap').classList.remove('hide');
   UI.score.classList.add('hide'); $('pause').classList.add('hide');
@@ -12494,6 +12573,7 @@ function replayLabel(R, f){
 function finishThrow(){
   const R = S.rec; S.rec = null;
   if (R) R.on = false;
+  if (PUTT.on){ PUTT.done(!!S.fl.inBasket); return; }
   const lbl = !MP.on && !S.remote && R ? replayLabel(R, S.fl) : null;
   if (lbl && R.frames.length > 10){ startReplay(R, lbl); return; }
   onLanded();
@@ -12736,7 +12816,8 @@ function frame(now){
     if (S.state==='throwing') recFrame(dt);
     if (S.state==='flight'){
       S.flT += dt; flightUpdate(dt); recFrame(dt);
-      if (S.fl.done){ S.landT = (S.landT||0) + dt; if (S.landT > (S.fl.inBasket ? (reelOn()?0.9:0.6) : (reelOn()?2.0:1.0))){ S.landT=0; finishThrow(); } }
+      if (PUTT.on && S.fl.ground && !S.fl.done && !S.fl.inBasket) S.fl.psT = (S.fl.psT||0)+dt;
+      if (S.fl.done || S.fl.psT > 1.3){ S.landT = (S.landT||0) + dt; if (S.landT > (PUTT.on ? 0.3 : S.fl.inBasket ? (reelOn()?0.9:0.6) : (reelOn()?2.0:1.0))){ S.landT=0; finishThrow(); } }
     }
   }
   // fx
