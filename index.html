@@ -252,6 +252,7 @@ button.li{cursor:pointer}
 body.psOn #hud .hc{visibility:hidden}body.psOn #minimap{display:none}
 #psEnd{text-align:center;max-height:calc(100vh - 40px);overflow-y:auto}#psT{font:700 16px/1.2 Inter,sans-serif;color:var(--mu)}#psS{font:800 46px/1.1 Pop,Inter,sans-serif;margin:2px 0}#psS small{font-size:20px}#psI{font:600 15px/1.3 Inter,sans-serif}#psI.rec{color:#1f7d33;font-weight:800}#psX{font:600 13.5px/1.4 Inter,sans-serif;color:var(--mu);margin:8px 0 12px}
 #psL{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:10px 0 0}#psL span{border-radius:10px;padding:5px 2px;background:#e9efe8;font:600 11.5px/1.2 Inter,sans-serif;color:var(--ink)}#psL b{display:block;font:800 16px/1.1 Pop,Inter,sans-serif}#psL .k5{background:#8fd694}#psL .k4{background:#bfe6b8}#psL .k3{background:#dcefcf}#psL .k1,#psL .k0{background:#f6d5cb}
+.rnR{display:flex;gap:8px;align-items:stretch;margin:0 0 10px}.rnR .psC{margin:0;flex:1;min-width:0}.rnX{flex:none;width:52px;border:0;border-radius:18px;background:rgba(255,246,216,.16);color:#fff6d8;font:700 16px/1 Inter,sans-serif;cursor:pointer}.rnX.ask{width:72px;background:#e2573d;color:#fff;font-size:14px}
 .psC{display:block;width:100%;text-align:left;border:0;border-radius:18px;padding:14px 16px;margin:0 0 10px;background:#fff6d8;color:var(--ground);cursor:pointer;font:500 14px/1.4 Inter,sans-serif}.psC b{display:block;font:800 19px/1.2 Pop,Inter,sans-serif;margin-bottom:3px}.psC span{display:block}.psC em{display:block;font-style:normal;font-weight:700;margin-top:6px}.psC.go{background:#ffcd1a}
 .psS{background:#fff6d8;color:var(--ground);border-radius:18px;padding:10px 14px}.psS div{display:grid;grid-template-columns:44px 1fr 44px 58px;align-items:center;gap:8px;padding:4px 0;font:600 13.5px/1.2 Inter,sans-serif}.psS i{height:9px;border-radius:6px;background:rgba(18,56,44,.14);overflow:hidden}.psS u{display:block;height:100%;background:#3fae4a;border-radius:6px}.psS b{text-align:right}.psS small{text-align:right;font-size:12.5px;opacity:.75}
 #mpBoard{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:4;max-width:min(544px,calc(100vw - 16px));width:fit-content;margin:0 auto;display:flex;gap:3px;padding:3px;box-sizing:border-box;border-radius:12px;pointer-events:none;font-size:12px}#mpBoard.hide,body.setOpen.aimOn #mpBoard{display:none}
@@ -779,6 +780,7 @@ body.uAll.setOpen:not(.peek) #toast{top:calc(env(safe-area-inset-top) + 64px)}bo
   </div>
   <div class="mScreen hide" id="m_list"><div class="mHead"><button class="mBack">‹</button><h2>Pola w Polsce</h2></div><div class="mBody" id="ltBody"></div></div>
   
+<div class="mScreen hide" id="m_runs"><div class="mHead"><button class="mBack">‹</button><h2>Przerwane rundy</h2></div><div class="mBody" id="rnBody"></div></div>
 <div class="mScreen hide" id="m_putt"><div class="mHead"><button class="mBack">‹</button><h2>Putt stacja</h2></div><div class="mBody" id="ptBody"></div></div>
 <div class="mScreen hide" id="m_cal"><div class="mHead"><button class="mBack">‹</button><h2 id="calT">Sezon 2026</h2></div><div class="mBody" id="calBody"></div></div>
   <div class="mScreen hide" id="m_liga"><div class="mHead"><button class="mBack">‹</button><h2>Ligi klubowe</h2></div><div class="mBody" id="lgBody"></div></div>
@@ -10404,10 +10406,23 @@ setMarkerLook(INV.marker);
 
 S.round = null;
 // The running round: course, holes, score, wind and where the disc lies. Written at every address, after every landed throw and at every holed disc; taken away when the score card is shown.
-const RUNK = 'dg3d_run';
-function runSave(ph, lie){ const R = S.round; if (!R || R.mp || R.ps || MP.on || S.remote) return; const L = lie||S.lie, n2 = (v)=>Math.round(v*100)/100; try { localStorage.setItem(RUNK, JSON.stringify({ v:1, c:R.course, l:R.list, i:R.i, sc:R.list.map(k=>S.scores[k]==null?null:S.scores[k]), st:S.strokes, x:n2(L.x), z:n2(L.z), m:L.m?1:0, ph, mp:S.mPass|0, w:S.wind, car:R.career?R.career.id:null, cmp:R.comp?R.comp.id:null, t:Date.now() })); } catch(e){} }
+const RUNK = 'dg3d_run'; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{}); } catch(e){}
+function runsShow(){ const when = (t)=>{ const d = new Date(t), n = new Date(), y = new Date(n-864e5), h = d.toLocaleTimeString('pl-PL',{ hour:'2-digit', minute:'2-digit' }); return (d.toDateString()===n.toDateString() ? 'dzisiaj' : d.toDateString()===y.toDateString() ? 'wczoraj' : d.toLocaleDateString('pl-PL',{ day:'numeric', month:'long' }))+' o '+h; };
+  const pts = (q)=>{ let a = 0, n = 0; q.l.forEach((k,j)=>{ if (q.sc[j]!=null){ a += q.sc[j]-COURSES[q.c].holes[k].par; n++; } }); return n ? `, wynik ${fmtScore(a)}` : ''; }, A = runsAll();
+  $('rnBody').innerHTML = A.map(q=>`<div class="rnR"><button class="psC" data-r="${runIdOf(q)}"><b>${esc(COURSES[q.c].name)}</b><span>${esc(runText(q).split(', ').slice(1).join(', '))}${pts(q)}</span><em>${when(q.t)}</em></button><button class="rnX" data-x="${runIdOf(q)}" aria-label="Usuń tę rundę">✕</button></div>`).join('') || '<div class="li empty">Nie masz przerwanych rund.</div>'; }
+document.getElementById('rnBody').addEventListener('click', (e)=>{ const b = e.target.closest('button'); if (!b) return; if (b.dataset.r){ runResume(+b.dataset.r); return; } if (!b.classList.contains('ask')){ b.classList.add('ask'); b.textContent = 'Usuń'; setTimeout(()=>{ if (b.isConnected){ b.classList.remove('ask'); b.textContent = '✕'; } }, 3000); return; } const id = +b.dataset.x, c = runLoad(); if (c && runIdOf(c)===id) runClear(); runsPut(runsParked().filter(x=>runIdOf(x)!==id)); runsShow(); });
+const RUNP = 'dg3d_runs', runIn = (k)=>{ try { return JSON.parse(localStorage.getItem(k)||'null'); } catch(e){ return null; } }, runIdOf = (q)=>q.id || q.t;
+const runsParked = ()=>{ const a = runIn(RUNP); return Array.isArray(a) ? a.filter(q=>runCheck(q)) : []; }, runsPut = (a)=>{ try { if (a.length) localStorage.setItem(RUNP, JSON.stringify(a.slice(0,5))); else localStorage.removeItem(RUNP); } catch(e){} };
+const runsAll = ()=>{ const q = runLoad(), a = runsParked(); return q ? [q, ...a.filter(x=>runIdOf(x)!==runIdOf(q))] : a; };
+// a round that is being replaced by another one goes to the shelf first
+function runPark(id){ const q = runLoad(); if (q && runIdOf(q)!==id && !runEnd(q)) runsPut([q, ...runsParked().filter(x=>runIdOf(x)!==runIdOf(q))]); }
+function runSave(ph, lie){ const R = S.round; if (!R || R.mp || R.ps || MP.on || S.remote) return; if (!R.id) R.id = Date.now(); const L = lie||S.lie, n2 = (v)=>Math.round(v*100)/100, old = runIn(RUNK), mine = !!old && runIdOf(old)===R.id;
+  if (!mine && S.strokes < 1 && ph!=='holed' && !R.list.some(k=>S.scores[k]!=null)) return;   // nothing thrown yet: the round saved before stays
+  if (!mine) runPark(R.id);
+  try { localStorage.setItem(RUNK, JSON.stringify({ v:1, id:R.id, c:R.course, l:R.list, i:R.i, sc:R.list.map(k=>S.scores[k]==null?null:S.scores[k]), st:S.strokes, x:n2(L.x), z:n2(L.z), m:L.m?1:0, ph, mp:S.mPass|0, w:S.wind, car:R.career?R.career.id:null, cmp:R.comp?R.comp.id:null, t:Date.now() })); } catch(e){} }
 function runClear(){ try { localStorage.removeItem(RUNK); } catch(e){} }
-function runLoad(){ let q = null; try { q = JSON.parse(localStorage.getItem(RUNK)||'null'); } catch(e){} const num = (v)=>typeof v==='number' && isFinite(v);
+const runLoad = ()=>runCheck(runIn(RUNK));
+function runCheck(q){ const num = (v)=>typeof v==='number' && isFinite(v);
   if (!q || q.v!==1 || !COURSES[q.c] || !Array.isArray(q.l) || !q.l.length || !Array.isArray(q.sc) || !q.l.every(k=>Number.isInteger(k) && COURSES[q.c].holes[k]) || !(q.i>=0 && q.i<q.l.length) || !num(q.st) || !num(q.x) || !num(q.z)) return null;
   if (q.car && !CAREER.some(e=>e.id===q.car)) return null;
   if (q.cmp){ const c = compOf(q.cmp), st = CMP.act[q.cmp], L = st && st.rd[st.res.length]; if (!c || !L || !st.cur || L.c!==q.c || L.l.join()!==q.l.join()) return null; }
@@ -10415,12 +10430,12 @@ function runLoad(){ let q = null; try { q = JSON.parse(localStorage.getItem(RUNK
   return q; }
 const runEnd = (q)=>q.ph==='holed' && q.i>=q.l.length-1;
 function runText(q){ const C = COURSES[q.c], k = q.ph==='holed' ? q.i+1 : q.i; return (C.short||C.name)+(runEnd(q) ? ', karta wyników' : `, dołek ${q.l[k]+1}`+(q.ph!=='holed' && q.st ? `, rzut ${q.st+1}` : '')); }
-function runResume(){ const q = runLoad(); if (!q){ runClear(); showScreen('main'); toast('Tej rundy nie da się już wznowić'); return; } initAudio();
+function runResume(id){ if (id!=null){ const q = runsAll().find(x=>runIdOf(x)===id), c = runLoad(); if (q && !(c && runIdOf(c)===id)){ const rest = runsParked().filter(x=>runIdOf(x)!==id); runsPut(c && !runEnd(c) ? [c, ...rest] : rest); try { localStorage.setItem(RUNK, JSON.stringify(q)); } catch(e){} } } const q = runLoad() || (runsParked()[0] ? (runResume(runIdOf(runsParked()[0])), 0) : null); if (q===0) return; if (!q){ runClear(); showScreen('main'); toast('Tej rundy nie da się już wznowić'); return; } initAudio();
   const sc = []; q.l.forEach((k,j)=>{ if (q.sc[j]!=null) sc[k] = q.sc[j]; }); const car = q.car ? CAREER.find(e=>e.id===q.car) : null; let cmp = null;
   if (q.cmp){ const c = compOf(q.cmp), st = CMP.act[q.cmp]; cmp = { id:q.cmp, name:c.name, wind:compWind(c), label:(c.type==='liga'?'Spotkanie ':'Runda ')+(st.res.length+1)+' z '+st.rd.length, i:q.i, sc }; }
   S.fl = null; S.clip = null; S.tap = null; S.nextLie = null;
-  if (runEnd(q)){ COURSE = COURSES[q.c]; HOLES = COURSE.holes; applyEnv(COURSE.env); S.round = { course:q.c, list:q.l, i:q.i, career:car, comp:cmp, windMul:1 }; S.scores = sc; S.mapOn = S.noDraw = false; if (TITLE.on) TITLE.leave(); discSpin.userData.stamp.visible = disc.visible = true; $('menu').classList.add('hide'); $('hud').classList.remove('hide'); $('minimap').classList.remove('hide'); S.hole = q.l[q.i]; S.strokes = q.st; buildHole(S.hole); placeRigAtTeeForMenu(); snapCamera(); hideCards(); updateUI(); showScorecard(); return; }
-  startRound(q.c, q.l, car, cmp); S.scores = sc; if (q.ph==='holed') S.round.i = q.i+1; else { S.round.i = q.i; S.resR = q; }
+  if (runEnd(q)){ COURSE = COURSES[q.c]; HOLES = COURSE.holes; applyEnv(COURSE.env); S.round = { course:q.c, list:q.l, i:q.i, career:car, comp:cmp, windMul:1, id:runIdOf(q) }; S.scores = sc; S.mapOn = S.noDraw = false; if (TITLE.on) TITLE.leave(); discSpin.userData.stamp.visible = disc.visible = true; $('menu').classList.add('hide'); $('hud').classList.remove('hide'); $('minimap').classList.remove('hide'); S.hole = q.l[q.i]; S.strokes = q.st; buildHole(S.hole); placeRigAtTeeForMenu(); snapCamera(); hideCards(); updateUI(); showScorecard(); return; }
+  startRound(q.c, q.l, car, cmp); S.round.id = runIdOf(q); S.scores = sc; if (q.ph==='holed') S.round.i = q.i+1; else { S.round.i = q.i; S.resR = q; }
   $('crsSub').textContent = `Grasz dalej od dołka ${q.l[S.round.i]+1}`; $('crsGo').textContent = 'Graj dalej'; }
 // back to the lie with the throw a caddie would pick for that distance
 function runApply(q){ S.strokes = q.st; S.mPass = q.mp|0; if (q.w && isFinite(q.w.sp)) S.wind = Object.assign({}, q.w); S.lie = q.m ? { x:q.x, z:q.z, m:1 } : { x:q.x, z:q.z }; S.aimOff = laneAim(); S.fl = null; S.clip = null; S.resumed = q.st > 0; if (onTee()) return; const d = distToBasket();
@@ -10722,7 +10737,7 @@ $('nextBtn').addEventListener('click', ()=>{
   else showScorecard();
 });
 function showScorecard(){
-  runClear();
+  { const q = runIn(RUNK), R = S.round; if (q && R && !R.mp && !MP.on && runIdOf(q)===R.id) runClear(); }
   S.state = 'done'; showPanel(false);
   let rows='', tp=0, ts=0;
   S.round.list.forEach(i=>{ const h=HOLES[i]; const s=S.scores[i]; tp+=h.par; ts+=s||0; const d=s-h.par; const cls = s===1?'ace':d<0?'under':d>0?'over':'';
@@ -10775,7 +10790,7 @@ document.querySelectorAll('#gfxSeg button').forEach(b=>b.addEventListener('click
 }));
 renderGfx();
 $('psHole').addEventListener('click', ()=>{ if (MP.on) return; $('pause').classList.add('hide'); hideCards(); UI.fade.classList.add('on'); setTimeout(()=>{ startHole(S.hole); UI.fade.classList.remove('on'); }, 380); });
-$('psMenu').addEventListener('click', ()=>{ $('pause').classList.add('hide'); hideCards(); if (PUTT.on){ PUTT.stop(); openMenu('putt'); return; } if (MP.on || MP.room) leaveTable(); openMenu('main'); if (runLoad()) toast('Runda zapisana. Wrócisz do niej przyciskiem Kontynuuj'); });
+$('psMenu').addEventListener('click', ()=>{ $('pause').classList.add('hide'); hideCards(); if (PUTT.on){ PUTT.stop(); openMenu('putt'); return; } if (MP.on || MP.room) leaveTable(); openMenu('main'); if (runsAll().length) toast('Runda zapisana. Wrócisz do niej przyciskiem Kontynuuj'); });
 
 // menu
 function openMenu(screen){ S.roomNew = true; PUTT.stop();
@@ -11192,7 +11207,7 @@ function showScreen(id){
   S.mapOn = id==='map'; S.menuZoom = id==='player' || id==='club'; $('menu').classList.toggle('player', S.menuZoom); { const m = $('menu'), dc = { career:['#f0457c','#c8215a'], online:['#2fa4ee','#0f7cc6'], rank:['#8a6cf0','#6545cf'], putt:['#1dbfa8','#0b9583'], shop:['#1dbfa8','#0b9583'], bag:['#ff6a4a','#dd3f20'], cal:['#2fa4ee','#0f7cc6'], liga:['#8a6cf0','#6545cf'], newl:['#8a6cf0','#6545cf'], comp:compSel==='mp' ? ['#ff6a4a','#dd3f20'] : /^l_/.test(compSel||'') ? ['#8a6cf0','#6545cf'] : ['#2fa4ee','#0f7cc6'] }[id] || ['#9bcb2d','#73a30f']; m.classList.toggle('solid', !['main','mode','map','player','club','room'].includes(id)); S.noDraw = !S.menuZoom; m.dataset.s = id!=='comp' ? id : compSel==='mp' ? 'compmp' : /^l_/.test(compSel||'') ? 'compl' : 'comp'; m.style.setProperty('--da',dc[0]); m.style.setProperty('--db',dc[1]); }
   if (id==='room') ROOM.show(); else ROOM.off();
   if (id==='map') renderMap(); if (id==='club') renderClub(); if (id==='list') renderList(); if (id==='cal') renderCal(); if (id==='liga') renderLiga(); if (id==='newl') renderNewl(); if (id==='comp') renderComp();
-  if (id==='main') renderMain(); if (id==='shop') renderShop(); if (id==='bag') renderBag(); if (id==='free') renderFree(); if (id==='career') renderCareer(); if (id==='player'){ PLV.yaw = null; if (!!PLV.zoom !== (PLV.tab==='face')) $('plZoom').click(); renderPlayer(); } if (id==='rank') renderRank(); if (id==='online') renderOnline(); if (id==='putt') PUTT.screen();
+  if (id==='main') renderMain(); if (id==='shop') renderShop(); if (id==='bag') renderBag(); if (id==='free') renderFree(); if (id==='career') renderCareer(); if (id==='player'){ PLV.yaw = null; if (!!PLV.zoom !== (PLV.tab==='face')) $('plZoom').click(); renderPlayer(); } if (id==='rank') renderRank(); if (id==='online') renderOnline(); if (id==='putt') PUTT.screen(); if (id==='runs') runsShow();
 }
 function renderMain(){}
 let carSel = 'all';
@@ -11665,7 +11680,7 @@ function table(c, st){ const nR = st.res.length, L = st.rd[nR], k = L && st.cur 
   const min = c.L.sw ? Math.ceil(st.rd.length/2) : 0, over = nR>=st.rd.length, rows = Object.values(T).concat([me]); rows.forEach(q=>{ q.out = over && q.g < min; }); return place(rows, r=>-r.v+(r.out?1e6:0)); }
 function compWind(c){ return c.wind; }
 
-function startComp(id){ { const q = runLoad(); if (q && q.cmp===id){ runResume(); return; } } const c = compOf(id), st = CMP.act[id]; if (!c || !st) return; const r = st.res.length, L = st.rd[r]; if (!L) return; initAudio(); if (!st.cur) st.cur = { sc:{} }; saveCmp();
+function startComp(id){ { const q = runsAll().find(x=>x.cmp===id); if (q){ runResume(runIdOf(q)); return; } } const c = compOf(id), st = CMP.act[id]; if (!c || !st) return; const r = st.res.length, L = st.rd[r]; if (!L) return; initAudio(); if (!st.cur) st.cur = { sc:{} }; saveCmp();
   const k = L.l.findIndex(i=>st.cur.sc[i]==null), sc = []; Object.keys(st.cur.sc).forEach(i=>sc[+i] = st.cur.sc[i]); startRound(L.c, L.l, null, { id, name:c.name, wind:compWind(c), label:(c.type==='liga'?'Spotkanie ':'Runda ')+(r+1)+' z '+st.rd.length, i:Math.max(0,k), sc }); }
 function compHole(){ const q = S.round.comp, st = CMP.act[q.id]; if (!st || !st.cur) return ''; st.cur.sc[S.hole] = S.strokes; saveCmp(); const c = compOf(q.id), L = st.rd[st.res.length], T = c.type==='liga' ? meetTable(c,st,st.res.length,curN(L,st.cur.sc),curRel(L,st.cur.sc)) : table(c,st), me = T.find(x=>x.me); return ` · miejsce ${me.p} z ${T.length}`; }
 function compRound(){ // called with the finished round's scorecard
@@ -11738,7 +11753,7 @@ const TITLE = (()=>{
       const mk = (m,b,s,c,go)=>({ cls:'mdR', d:{ m }, b, s, c, go }), dn = EVS.filter(e=>CMP.done[e.id]).length, mp = CMP.done.mp;
       return L.concat([ mk('free','Luźna gra','Dowolne pole, zero presji',L.length?C.cream:C.sun,()=>toMap('free')), mk('pdga','Turnieje PDGA',dn?`Rozegrane: ${dn+(mp?1:0)} z ${EVS.length+1}`:`${EVS.length+1} prawdziwych turniejów`,C.coral,()=>toMap('pdga')), mk('mp','Mistrzostwa Polski',mp?`Twoje miejsce: ${mp.p}`:'Raz w sezonie, trzy rundy',C.cream,()=>openComp('mp','mode')), mk('liga','Ligi klubowe','Letnie i zimowe, na punkty',C.sky,()=>showScreen('liga')), mk('putt','Putt stacja','Rozgrzewka, JYLY i drabinka',C.sky,()=>showScreen('putt')), mk('train','Trening','Sześć dołków na rozgrzewkę',C.mint,()=>{ freeSel='park'; freeSet = []; freeBack='mode'; showScreen('free'); }) ]); }
     const it = (id,b,c,scr,s)=>({ id, b, c, s2:s, go:()=>showScreen(scr) });
-    const rn = runLoad(); return [ ...(rn ? [{ id:'mCont', cls:'mdC', b:'Kontynuuj', s:runText(rn), c:'#a9d948', go:()=>runResume() }] : []), { id:'mFree', b:'Graj', c:C.sun, big:1, stay:1, go:()=>showScreen('mode') }, it('mCareer','Kariera',C.coral,'career',careerStars()?`★ ${careerStars()}`:''), it('mOnline','Ze znajomymi',C.cream,'online'), { id:'mRoom', b:'Pokój', c:C.sky, s2:coinTxt(INV.coins), go:()=>{ S.roomNew = true; showScreen('room'); } } ];
+    const ra = runsAll(), rn = ra[0]; return [ ...(rn ? [{ id:'mCont', cls:'mdC', b:'Kontynuuj', s:ra.length > 1 ? `Przerwane rundy: ${ra.length}` : runText(rn), c:'#a9d948', go:()=>ra.length > 1 ? showScreen('runs') : runResume(runIdOf(rn)) }] : []), { id:'mFree', b:'Graj', c:C.sun, big:1, stay:1, go:()=>showScreen('mode') }, it('mCareer','Kariera',C.coral,'career',careerStars()?`★ ${careerStars()}`:''), it('mOnline','Ze znajomymi',C.cream,'online'), { id:'mRoom', b:'Pokój', c:C.sky, s2:coinTxt(INV.coins), go:()=>{ S.roomNew = true; showScreen('room'); } } ];
   }
   const toMap = (m)=>{ S.mapRoom = false; mapMode = m; mapSel = null; MV = null; mapIntro = performance.now()+700; showScreen('map'); };
   // the horizon sits right above the stack, whatever the size of the screen
@@ -11941,7 +11956,7 @@ const ROOM = (()=>{
 
 // ---------------- moving the saved game to another place (browser -> web page -> app): a code with everything but the uploaded club logos ----------------
 const SAVE = (()=>{
-  const KEYS = ['career','inv','comp','outfit','club','rank','set','slots','opt','start','lub','ui','panel','cam','pid','run','putt'], HEAD = 'DG3D1.';
+  const KEYS = ['career','inv','comp','outfit','club','rank','set','slots','opt','start','lub','ui','panel','cam','pid','run','runs','putt'], HEAD = 'DG3D1.';
   const b64 = (t)=>{ const u = new TextEncoder().encode(t); let q = ''; for (let i=0;i<u.length;i+=8192) q += String.fromCharCode.apply(null, u.subarray(i,i+8192)); return btoa(q); }, un = (t)=>new TextDecoder().decode(Uint8Array.from(atob(t), c=>c.charCodeAt(0)));
   function make(){ const o = {}; for (const k of KEYS){ let v = null; try { v = localStorage.getItem('dg3d_'+k); } catch(e){} if (v!=null) o[k] = v; } return HEAD + b64(JSON.stringify(o)); }
   function read(t){ t = String(t||'').replace(/\s+/g,''); if (!t.startsWith(HEAD)) return null; try { const o = JSON.parse(un(t.slice(HEAD.length))), out = {}; let n = 0; for (const k of KEYS) if (typeof o[k]==='string' && o[k].length < 300000){ out[k] = o[k]; n++; } return n ? out : null; } catch(e){ return null; } }
@@ -11959,14 +11974,14 @@ const SAVE = (()=>{
 // ---------------- the player's account: a public ID, a secret code and the progress kept in the cloud (Firestore over plain web requests) ----------------
 const CLOUD = (()=>{
   const ROOT = 'projects/discgolf-3d-poland/databases/(default)/documents', URL0 = 'https://firestore.googleapis.com/v1/' + ROOT;
-  const KEYS = SAVE.KEYS, CORE = ['career','inv','comp','outfit','club','rank','slots','start','lub','run'], LOCAL = ['ui','panel','cam'], ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const KEYS = SAVE.KEYS, CORE = ['career','inv','comp','outfit','club','rank','slots','start','lub','run','runs'], LOCAL = ['ui','panel','cam'], ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
   const can = !!(window.crypto && crypto.subtle && window.fetch && window.TextEncoder), ls = (k)=>{ try { return localStorage.getItem('dg3d_'+k); } catch(e){ return null; } };
   let st = {}; try { st = JSON.parse(ls('cloud')||'{}')||{}; } catch(e){} const keep = ()=>{ try { localStorage.setItem('dg3d_cloud', JSON.stringify(st)); } catch(e){} };
   let id = null, busy = false, last = 0, wait = 0, lastGet = 0, fail = '', pend = null, off = false, mode = '', got = null;
   const hex = async(t)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))), b=>b.toString(16).padStart(2,'0')).join('');
   const sum = (t)=>{ let a = 0xdeadbeef, b = 0x41c6ce57; for (let i=0;i<t.length;i++){ const c = t.charCodeAt(i); a = Math.imul(a^c, 2654435761); b = Math.imul(b^c, 1597334677); } return (a>>>0).toString(36)+(b>>>0).toString(36); };
   const norm = (t)=>String(t||'').toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/[^0-9A-Z]/g,''), good = (c)=>c.length===16 && [...c].every(x=>ABC.includes(x)), pretty = (c)=>c.replace(/(.{4})(?=.)/g,'$1-');
-  const snap = ()=>{ const o = {}; for (const k of KEYS){ const v = ls(k); if (v!=null) o[k] = v; } return o; }, core = (o, no)=>sum(JSON.stringify(CORE.filter(k=>k!==no).map(k=>o[k]||'')));
+  const snap = ()=>{ const o = {}; for (const k of KEYS){ const v = ls(k); if (v!=null) o[k] = v; } return o; }, core = (o, no)=>sum(JSON.stringify(CORE.filter(k=>k!==no && (k!=='runs' || o.runs)).map(k=>o[k]||'')));
   const names = async(c)=>{ const k = await hex('dg3d rank '+c); return { code:c, save:await hex('dg3d save '+c), k, pid:await hex(k) }; };
   const pub = (pid, nick)=>(String(nick||'').toUpperCase().replace(/[^\p{L}\p{N}]/gu,'').slice(0,12)||'GRACZ')+'-'+(parseInt(pid.slice(0,8),16)%9000+1000);
   const enc = (v)=>typeof v==='string' ? { stringValue:v } : typeof v==='number' ? { integerValue:String(Math.round(v)) } : { mapValue:{ fields:Object.fromEntries(Object.entries(v).map(([k,q])=>[k,enc(q)])) } };
@@ -11979,8 +11994,8 @@ const CLOUD = (()=>{
   const slow = (s)=>{ fail = s===0 ? 'net' : 'srv'; wait = Date.now() + (s===0 ? 30000 : s===429 ? 900000 : 180000); };
   const inMenu = ()=>!$('menu').classList.contains('hide') && !MP.room;
   async function me(){ if (!can) return null; if (!st.k || !good(st.k)){ if (!PROF.done) return null; const b = crypto.getRandomValues(new Uint8Array(16)); st = { k:Array.from(b, x=>ABC[x&31]).join(''), nw:1 }; keep(); badge(); } if (!id || id.code!==st.k) id = await names(st.k); return id; }
-  function put(o, all){ for (const k of KEYS){ if (!all && LOCAL.includes(k) && ls(k)!=null) continue; if (o[k]!=null) localStorage.setItem('dg3d_'+k, o[k]); else localStorage.removeItem('dg3d_'+k); } }
-  function take(r, o, code){ off = true; try { put(o); st = Object.assign(code ? { k:code } : st, { u:r.u, h:core(o), al:[], t:Date.now() }); keep(); location.reload(); } catch(e){ off = false; toast('Telefon nie pozwolił zapisać danych'); } }
+  function put(o, all, mine){ for (const k of KEYS){ if (!all && LOCAL.includes(k) && ls(k)!=null) continue; if (o[k]!=null) localStorage.setItem('dg3d_'+k, o[k]); else if (!(mine && (k==='runs' || k==='putt'))) localStorage.removeItem('dg3d_'+k); } }
+  function take(r, o, code){ off = true; try { try { localStorage.setItem('dg3d_bak', JSON.stringify({ t:Date.now(), o:snap() })); } catch(e){} put(o, false, !code); st = Object.assign(code ? { k:code } : st, { u:r.u, h:core(o), al:[], t:Date.now() }); keep(); location.reload(); } catch(e){ off = false; toast('Telefon nie pozwolił zapisać danych'); } }
   // look at the cloud first: another phone may have played on with this player
   async function look(){ const m = await me(); if (!m) return false; const r = await get('saves/'+m.save); if (r.none){ st.u = ''; st.h = ''; keep(); lastGet = Date.now(); return true; } if (!r.u){ slow(r.s); return false; }
     lastGet = Date.now(); if (r.u===st.u) return true; const o = parse(r), c = snap(), lc = core(c); if (!o){ st.u = r.u; st.h = ''; keep(); return true; } const rc = core(o);
