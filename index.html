@@ -8622,47 +8622,54 @@ function burstConfetti(at){
 // ---------- audio ----------
 let AC = null, noiseBuf = null;
 function initAudio(){ if (AC) { if (AC.state==='suspended') AC.resume(); return; } try { AC = new (window.AudioContext||window.webkitAudioContext)(); const n=AC.sampleRate*1.5; noiseBuf=AC.createBuffer(1,n,AC.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<n;i++) d[i]=Math.random()*2-1; setTimeout(buildChainBufs, 30); loadSamples(); } catch(e){ AC=null; } }
-// ---- basket chains, modelled on measurements of real hits: all links are the same piece of steel, so every collision rings at the same
-// two or three narrow frequencies (about 3.3 and 9.2 kHz) and dies within a few hundredths of a second. What we hear is hundreds of such
-// tiny collisions: a dense crash for 60 ms, gone after a quarter of a second, a weaker rattle as the chains swing back, then a few ticks. ----
+// ---- basket chains, set to the average of five clean putts measured in tournament footage: a hard bright crash, a thick metallic hiss that dies away
+// over about half a second, a second swell when the chains swing back. The links are excited by a shower of tiny collisions and ring together;
+// there are no lonely chimes afterwards. ----
 function* synthChains(kind, seed, SR){
   const r = mulberry(seed), sr = SR || AC.sampleRate, TAU = Math.PI*2;
-  const P = kind==='catch' ? { dur:1.45, n:620, hold:0.055, tau:0.062, back:0.37, bAmp:0.17, bN:190, bTau:0.10, tick:70, body:1 }
-          : kind==='hit'   ? { dur:1.05, n:380, hold:0.030, tau:0.045, back:0.30, bAmp:0.24, bN:110, bTau:0.070, tick:44, body:0.85 }
-          :                  { dur:0.80, n:70,  hold:0.020, tau:0.060, back:0.24, bAmp:0.30, bN:30,  bTau:0.060, tick:16,  body:0.12 };
-  const len = Math.floor(sr*P.dur), L = new Float32Array(len), R = new Float32Array(len), f1 = 3310*(0.99+r()*0.02);   // the pitch of the links
-  const hit = (t0, amp, pan)=>{ const i0 = Math.floor(t0*sr); if (i0 < 0 || i0 >= len) return; const det = 1 + (r()+r()-1)*0.045, gl = Math.cos((pan+1)*Math.PI/4), gr = Math.sin((pan+1)*Math.PI/4), br = 0.35+r()*0.9;
-    // flexural modes of a small steel link and how strongly this particular blow wakes them
-    const M = [[1,0.62,0.017],[1.085,0.40*r(),0.013],[0.52+r()*0.4,0.30*r(),0.007],[1.3+r()*1.3,0.50*r(),0.006],[2.76,0.52*br,0.010],[2.93,0.36*r()*br,0.008],[3.1+r()*1.2,0.34*br*r(),0.005]];
-    for (const [q,a,tau] of M){ const f = f1*q*det*(1+(r()-0.5)*0.006); if (f > sr*0.46) continue; const T = tau*(0.6+r()*0.9), n = Math.min(len-i0, Math.floor(T*6*sr)), c = 2*Math.cos(TAU*f/sr)*Math.exp(-1/(T*sr)), d = Math.exp(-2/(T*sr)); let y1 = 0, y2 = -Math.sin(TAU*f/sr)*amp*a*(0.5+r()*0.9)*(r()<0.5?-1:1); for (let i=0;i<n;i++){ const y = c*y1 - d*y2; y2 = y1; y1 = y; L[i0+i] += y*gl; R[i0+i] += y*gr; } }
-    // the contact itself: steel on steel, half a millisecond of bright noise
-    const cn = Math.min(len-i0, Math.floor((0.00035+r()*0.0007)*sr)); let z = 0; for (let i=0;i<cn;i++){ const w = r()*2-1, v = (w-z*0.75)*amp*1.45*(1-i/cn); z = w; L[i0+i] += v*gl; R[i0+i] += v*gr; } };
-  const size = ()=>0.10+0.9*Math.pow(r(),2.6);   // most collisions are light, a few are hard
-  for (let i=0;i<P.n;i++){ if (i%10===9) yield; const u = r(), t = 0.0015 + (r() < 0.45 ? u*P.hold : P.hold*0.4 - Math.log(1-u*0.998)*P.tau); hit(t, size()*(t < P.hold ? 0.55+0.45*Math.min(1,t/0.006) : Math.exp(-(t-P.hold)/(P.tau*2.2))), r()*1.5-0.75); }
-  for (let i=0;i<P.bN;i++){ if (i%10===9) yield; const t = P.back + (r()+r()-1)*0.12 - Math.log(1-r()*0.99)*P.bTau*0.6; hit(t, size()*P.bAmp*3.2*Math.exp(-Math.max(0,t-P.back)/(P.bTau*2)), r()*1.7-0.85); }
-  for (let i=0;i<P.tick;i++){ const t = 0.12 + Math.pow(r(),1.6)*(P.dur-0.24); hit(t, (0.05+0.20*r()*r())*Math.exp(-t*1.4), r()*1.8-0.9); }
-  yield;
-  // chains rubbing on each other and on the plastic: a short bright rush under the crash
-  { let a = 0, b = 0, c = 0; for (let i=0;i<len;i++){ const t = i/sr, e = t < P.hold ? Math.min(1,t/0.003) : Math.exp(-(t-P.hold)/(P.tau*0.9)); if (t > P.back+0.5) break; const w = r()*2-1; a += 0.55*(w-a); b += 0.20*(a-b); c = a-b; const e2 = e + 0.10*Math.exp(-Math.abs(t-P.back)/0.09); L[i] += (c*1.5+a*0.35)*e2*(P.body+0.2)*0.9; R[i] += (c*1.2+a*0.35+(r()*2-1)*0.12)*e2*(P.body+0.2)*0.9; } }
-  yield;
-  // the disc stops against the chains and the pole: a dull, short plastic thump and the frame answering
-  { let a = 0, b = 0; const bn = Math.floor(0.11*sr); for (let i=0;i<bn && i<len;i++){ const t = i/sr; a += 0.055*((r()*2-1)-a); b += 0.055*(a-b); const v = P.body*(b*13*Math.exp(-t/0.020) + 0.55*Math.sin(TAU*(172-260*t)*t)*Math.exp(-t/0.028)); L[i] += v; R[i] += v; }
-    for (const [f,g,tau] of [[402,0.15,0.050],[873,0.12,0.062],[1604,0.10,0.050],[2210,0.08,0.040]]){ const q = f*(0.97+r()*0.06), n = Math.min(len, Math.floor(tau*6*sr)); for (let i=0;i<n;i++){ const v = P.body*g*Math.sin(TAU*q*i/sr)*Math.exp(-i/(tau*sr)); L[i] += v; R[i] += v; } } }
-  yield; for (const X of [L,R]){ let q = 0, z = 0; const k = 1-Math.exp(-TAU*10500/sr); for (let i=0;i<len;i++){ q += k*(X[i]-q); z += k*(q-z); X[i] = q*0.25+z*0.75; } }   // open air takes the very top off
-  let pk = 0; for (let i=0;i<len;i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); const g = 2.1/(pk||1); for (let i=0;i<len;i++){ const fo = Math.min(1,(len-i)/(0.10*sr)); L[i] = Math.tanh(L[i]*g)*0.93*fo; R[i] = Math.tanh(R[i]*g)*0.93*fo; }
+  const P = kind==='catch' ? { dur:1.25, atk:1, hold:0.050, tau:0.085, tail:0.20, tl:0.22, back:0.45, bA:0.20, bW:0.075, rate:5200, body:1 }
+          : kind==='hit'   ? { dur:0.85, atk:1, hold:0.028, tau:0.060, tail:0.22, tl:0.15, back:0.33, bA:0.24, bW:0.065, rate:4200, body:0.9 }
+          :                  { dur:0.70, atk:0.7, hold:0.030, tau:0.055, tail:0.16, tl:0.13, back:0.25, bA:0.30, bW:0.060, rate:2200, body:0.35 };
+  const len = Math.floor(sr*P.dur), L = new Float32Array(len), R = new Float32Array(len), f1 = 3050+r()*420;
+  // how busy the chains are at each moment
+  const env = (t)=>{ const a = Math.min(1, t/0.0025), m = t < P.hold ? 1 : Math.exp(-(t-P.hold)/P.tau), s = P.tail*Math.exp(-t/P.tl), b = P.bA*Math.exp(-0.5*((t-P.back)/P.bW)**2); return a*(m*P.atk+s+b)*Math.min(1,(P.dur-t)/0.18); };
+  const G = 7;
+  for (let g=0;g<G;g++){ yield; const X = new Float32Array(len), pan = (g/(G-1)-0.5)*1.3, gl = Math.cos((pan+1)*Math.PI/4), gr = Math.sin((pan+1)*Math.PI/4), det = 1+(r()-0.5)*0.030, ph = r()*6.28, wob = 9+r()*9;
+    // collisions: random moments, many light ones and a few hard ones; each is a click a fraction of a millisecond long
+    for (let i=0;i<len;i++){ const t = i/sr, e = env(t)*(0.8+0.2*Math.sin(TAU*wob*t+ph)); if (r() < P.rate/G/sr*Math.min(1,0.25+e*1.2)){ const a = e*(0.18+0.82*Math.pow(r(),2.2))*(r()<0.5?-1:1), n = 2+(r()*9|0); for (let k=0;k<n && i+k<len;k++) X[i+k] += a*(r()*1.6-0.8+(k===0?0.6:0))*(1-k/n); } }
+    yield;
+    // the ringing of the links: two bending modes, their pairs, and the dense top
+    const M = [[1,0.030,0.020],[1.075+r()*0.02,0.022,0.014],[1.42+r()*0.16,0.050,0.007],[2.757,0.054,0.015],[2.93+r()*0.05,0.050,0.011],[3.45+r()*0.5,0.085,0.006],[3.95+r()*0.3,0.080,0.008],[4.62,0.024,0.005],[2.02+r()*0.30,0.060,0.0035],[0.30+r()*0.12,0.0075,0.006],[0.55+r()*0.12,0.013,0.005]];
+    const Y = new Float32Array(len);
+    for (const [q,a,tau] of M){ const f = f1*q*det; if (f > sr*0.45) continue; const d = Math.exp(-1/(tau*sr)), c = 2*d*Math.cos(TAU*f/sr), dd = d*d, am = a*(0.75+r()*0.5); let y1 = 0, y2 = 0; for (let i=0;i<len;i++){ const y = am*X[i]+c*y1-dd*y2; y2 = y1; y1 = y; Y[i] += y; } yield; }
+    for (let i=0;i<len;i++){ const v = Y[i]+X[i]*0.46; L[i] += v*gl; R[i] += v*gr; } }
+  // the disc stops against the chains and the pole: a short dull thump and the frame answering
+  { let a = 0, b = 0, m = 0; for (let i=0;i<len;i++) m = Math.max(m,Math.abs(L[i])); const k = P.body*m, bn = Math.floor(0.14*sr); for (let i=0;i<bn;i++){ const t = i/sr; a += 0.075*((r()*2-1)-a); b += 0.075*(a-b); const v = k*(b*3.6*Math.exp(-t/0.018)+0.16*Math.sin(TAU*(190-300*t)*t)*Math.exp(-t/0.026)); L[i] += v; R[i] += v; }
+    for (const [f,g,tau] of [[415,0.055,0.045],[870,0.060,0.050],[1280,0.050,0.040],[1910,0.040,0.032]]){ const q = f*(0.96+r()*0.08), n = Math.floor(tau*6*sr); for (let i=0;i<n && i<len;i++){ const v = k*g*Math.sin(TAU*q*i/sr)*Math.exp(-i/(tau*sr)); L[i] += v; R[i] += v; } } }
+  yield; for (const X of [L,R]){ let q = 0; const k = 1-Math.exp(-TAU*13500/sr); for (let i=0;i<len;i++){ q += k*(X[i]-q); X[i] = q; } }
+  let pk = 0; for (let i=0;i<len;i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); const g = 1.9/(pk||1); for (let i=0;i<len;i++){ L[i] = Math.tanh(L[i]*g)*0.95; R[i] = Math.tanh(R[i]*g)*0.95; }
   return finBuf(L, R, sr); }
+// a disc against the steel pole: a dull hollow 'tonk' of a thick tube standing in concrete, damped by the plastic, and the chains above it shiver
+function* synthPole(seed, SR){ const r = mulberry(seed), sr = SR || AC.sampleRate, TAU = Math.PI*2, len = Math.floor(sr*0.75), M = new Float32Array(len);
+  const T = [[236,0.50,0.060],[498,1,0.080],[842,0.95,0.070],[1295,0.68,0.052],[1870,0.46,0.038],[2530,0.30,0.028],[3390,0.18,0.020],[4700,0.09,0.014]], w = 0.0011;   // contact time of the soft rim takes the top off
+  for (const [f0,a,tau] of T){ const f = f0*(0.97+r()*0.06), n = Math.min(len,Math.floor(tau*7*sr)), p = r()*0.5; for (let i=0;i<n;i++){ const t = i/sr; M[i] += a*Math.sin(TAU*f*t+p)*Math.exp(-t/tau)*Math.min(1,t/w); } yield; }
+  { let a = 0, b = 0; for (let i=0;i<0.05*sr;i++){ const t = i/sr, x = r()*2-1; a += 0.16*(x-a); b += 0.16*(a-b); M[i] += b*9*Math.exp(-t/0.006)+0.8*Math.sin(TAU*(150-500*t)*t)*Math.exp(-t/0.014); } }
+  let pk = 0; for (let i=0;i<len;i++) pk = Math.max(pk,Math.abs(M[i])); const L = new Float32Array(len), R = new Float32Array(len);
+  for (let i=0;i<len;i++){ const fo = Math.min(1,(len-i)/(0.1*sr)); L[i] = R[i] = Math.tanh(M[i]/pk*1.5)*0.95*fo; } return finBuf(L, R, sr); }
+// spectators clap: dozens of people round the green, heard from a few metres to far away. So many hands that no single pair stands out
+function* synthClap(people, dur, seed, SR){ const r = mulberry(seed), sr = SR || AC.sampleRate, TAU = Math.PI*2, len = Math.floor(sr*(dur+0.5)), L = new Float32Array(len), R = new Float32Array(len);
+  for (let h=0;h<people;h++){ if (h%2===0) yield; const far = Math.pow(r(),0.7), g = 1/(1+3.2*far), pan = r()*1.8-0.9, lag = far*0.05, rate = 3.4+r()*1.7, f = 780+r()*1500, q = 0.9+r()*0.9, lp = 1-Math.exp(-TAU*(7500-5200*far)/sr), beg = r()*r()*0.55, end = dur*(0.45+0.55*Math.pow(r(),0.6)), lo = 1-pan*0.6, ro = 1+pan*0.6; let t = beg;
+    while (t < end){ const a = g*(0.55+0.6*r())*Math.min(1,(t-beg)/0.35+0.35)*Math.min(1,(end-t)/(dur*0.35)+0.12), i0 = Math.floor((t+lag)*sr), n = Math.floor(0.030*sr), w0 = TAU*f*(0.9+r()*0.2)/sr, al = Math.sin(w0)/(2*q), a0 = 1+al, b0 = al/a0, c1 = -2*Math.cos(w0)/a0, c2 = (1-al)/a0; let x1=0,x2=0,y1=0,y2=0,z=0;
+      for (let i=0;i<n && i0+i<len;i++){ const u = i/sr, x = (r()*2-1)*(u < 0.0009 ? u/0.0009 : Math.exp(-(u-0.0009)/0.0052)), y = b0*(x-x2)-c1*y1-c2*y2; x2=x1; x1=x; y2=y1; y1=y; z += lp*((y*1.7+x*0.22)-z); L[i0+i] += z*a*lo; R[i0+i] += z*a*ro; }
+      t += (1/rate)*(0.90+r()*0.20); } }
+  // the open space between the trees gives it back softly
+  yield; for (const [X,d1,d2] of [[L,0.031,0.067],[R,0.037,0.059]]){ const o1 = Math.floor(d1*sr), o2 = Math.floor(d2*sr); let q = 0; for (let i=len-1;i>=0;i--){ X[i] += (i>=o1 ? X[i-o1]*0.26 : 0)+(i>=o2 ? X[i-o2]*0.17 : 0); } for (let i=0;i<len;i++){ q += 0.55*(X[i]-q); X[i] = q; } }
+  let pk = 0; for (let i=0;i<len;i++) pk = Math.max(pk,Math.abs(L[i]),Math.abs(R[i])); for (let i=0;i<len;i++){ const fo = Math.min(1,(len-i)/(0.35*sr)); L[i] = Math.tanh(L[i]/pk*2.2)*0.85*fo; R[i] = Math.tanh(R[i]/pk*2.2)*0.85*fo; } return finBuf(L, R, sr); }
 // the disc drops onto the wires of the tray: hollow plastic, then thin bars buzzing for a moment
 function* synthTray(seed, SR){ const r = mulberry(seed), sr = SR || AC.sampleRate, TAU = Math.PI*2, len = Math.floor(sr*0.42), L = new Float32Array(len), R = new Float32Array(len);
   const knock = (t0, a)=>{ const i0 = Math.floor(t0*sr); let p = 0, q = 0; for (let i=0;i0+i<len && i<0.09*sr;i++){ const t = i/sr; p += 0.16*((r()*2-1)-p); q += 0.16*(p-q); const v = a*(q*2.6*Math.exp(-t/0.011) + 0.30*Math.sin(TAU*318*t)*Math.exp(-t/0.018) + 0.20*Math.sin(TAU*742*t)*Math.exp(-t/0.012)); L[i0+i] += v; R[i0+i] += v; }
     for (let k=0;k<11;k++){ const j = i0+Math.floor((0.001+Math.pow(r(),2)*0.045)*sr), f = 950+r()*2500, T = 0.010+r()*0.022, g = a*(0.03+0.10*r()), pan = r()*1.4-0.7, n = Math.floor(T*6*sr); for (let i=0;i<n && j+i<len;i++){ const v = g*Math.sin(TAU*f*i/sr)*Math.exp(-i/(T*sr)); L[j+i] += v*(1-pan*0.5); R[j+i] += v*(1+pan*0.5); } } };
   knock(0.001,1); knock(0.075+r()*0.03,0.34); knock(0.15+r()*0.04,0.13); let pk = 0; for (let i=0;i<len;i++) pk = Math.max(pk,Math.abs(L[i]),Math.abs(R[i])); for (let i=0;i<len;i++){ const fo = Math.min(1,(len-i)/(0.05*sr)); L[i] *= 0.9/pk*fo; R[i] *= 0.9/pk*fo; } return finBuf(L, R, sr); }
-// a few people by the basket clap: every pair of hands has its own sound, tempo and place
-function* synthClap(people, dur, seed, SR){ const r = mulberry(seed), sr = SR || AC.sampleRate, len = Math.floor(sr*(dur+0.35)), L = new Float32Array(len), R = new Float32Array(len), TAU = Math.PI*2;
-  for (let h=0;h<people;h++){ const rate = 3.3+r()*1.5, fa = 620+r()*620, fb = 1500+r()*1300, qa = 0.0045+r()*0.004, qb = 0.0020+r()*0.0018, pan = r()*1.6-0.8, far = 0.35+0.65*r(), end = dur*(0.55+0.45*r()); let t = r()*0.35;
-    while (t < end){ yield; const a = far*(0.6+0.5*r())*Math.min(1,(end-t)/(dur*0.35)+0.15), i0 = Math.floor(t*sr), n = Math.floor(0.045*sr), da = Math.exp(-1/(qa*sr)), db = Math.exp(-1/(qb*sr)), ca = 2*da*Math.cos(TAU*fa*(0.96+r()*0.08)/sr), cb = 2*db*Math.cos(TAU*fb*(0.95+r()*0.10)/sr); let y1=0,y2=0,z1=0,z2=0;
-      for (let i=0;i<n && i0+i<len;i++){ const u = i/sr, x = (r()*2-1)*(u < 0.0016 ? u/0.0016 : Math.exp(-(u-0.0016)/0.0030)), y = x+ca*y1-da*da*y2, z = x+cb*z1-db*db*z2; y2=y1; y1=y; z2=z1; z1=z; const v = a*(y*(1-da)*0.9+z*(1-db)*1.1+x*0.05); L[i0+i] += v*(1-pan*0.55); R[i0+i] += v*(1+pan*0.55); }
-      t += (1/rate)*(0.93+r()*0.14); } }
-  let pk = 0; for (let i=0;i<len;i++) pk = Math.max(pk,Math.abs(L[i]),Math.abs(R[i])); for (let i=0;i<len;i++){ L[i] *= 0.85/pk; R[i] *= 0.85/pk; } return finBuf(L, R, sr); }
 // the disc smacks a trunk: the hard crack of one plank slapped flat on another. Two boards meet over a millisecond or two, the air between them
 // is shot out, both boards answer with many short, unrelated wooden modes, and the wood sends back a faint echo
 function* synthWood(seed, SR){ const r = mulberry(seed), sr = SR || AC.sampleRate, TAU = Math.PI*2, len = Math.floor(sr*0.55), M = new Float32Array(len);
@@ -8673,11 +8680,11 @@ function* synthWood(seed, SR){ const r = mulberry(seed), sr = SR || AC.sampleRat
   const L = new Float32Array(len), R = new Float32Array(len); let pk = 0; for (let i=0;i<len;i++) pk = Math.max(pk, Math.abs(M[i])); for (let i=0;i<len;i++) L[i] = R[i] = Math.tanh(M[i]/pk*2.6)*0.95; yield;
   for (const [t,g,p] of [[0.083+r()*0.02,0.036,0.5],[0.131+r()*0.03,0.026,-0.6],[0.205+r()*0.03,0.015,0.2]]){ const o = Math.floor(t*sr); let q = 0; for (let i=o;i<len;i++){ q += 0.24*(Math.tanh(M[i-o]/pk*2.6)-q); L[i] += q*g*(1-p)*1.6; R[i] += q*g*(1+p)*1.6; } }
   for (let i=0;i<len;i++){ const fo = Math.min(1,(len-i)/(0.08*sr)); L[i] = Math.max(-1,Math.min(1,L[i]*fo)); R[i] = Math.max(-1,Math.min(1,R[i]*fo)); } return finBuf(L, R, sr); }
-const CHAIN_BUFS = { catch:[], hit:[], soft:[], tray:[], clap:[], ovation:[], wood:[] };
+const CHAIN_BUFS = { catch:[], hit:[], soft:[], tray:[], clap:[], ovation:[], wood:[], pole:[] };
 function finBuf(L, R, sr){ const b = AC.createBuffer(2, L.length, sr); b.getChannelData(0).set(L); b.getChannelData(1).set(R); return b; }
 // the sounds are worked out in slices of a few milliseconds, so the game never stutters because of them
 let chainQ = null, chainG = null;
-function buildChainBufs(){ if (!AC) return; if (!chainQ) chainQ = [['wood',()=>synthWood(41)],['catch',()=>synthChains('catch',911)],['wood',()=>synthWood(77)],['tray',()=>synthTray(5)],['hit',()=>synthChains('hit',1201)],['soft',()=>synthChains('soft',1601)],['catch',()=>synthChains('catch',948)],['clap',()=>synthClap(6,2.0,3)],['catch',()=>synthChains('catch',985)],['tray',()=>synthTray(23)],['hit',()=>synthChains('hit',1254)],['wood',()=>synthWood(103)],['soft',()=>synthChains('soft',1672)],['ovation',()=>synthClap(24,3.4,9)]];
+function buildChainBufs(){ if (!AC) return; if (!chainQ) chainQ = [['wood',()=>synthWood(41)],['catch',()=>synthChains('catch',911)],['wood',()=>synthWood(77)],['tray',()=>synthTray(5)],['hit',()=>synthChains('hit',1201)],['soft',()=>synthChains('soft',1601)],['catch',()=>synthChains('catch',948)],['pole',()=>synthPole(5)],['clap',()=>synthClap(34,2.6,3)],['catch',()=>synthChains('catch',985)],['tray',()=>synthTray(23)],['hit',()=>synthChains('hit',1254)],['wood',()=>synthWood(103)],['soft',()=>synthChains('soft',1672)],['pole',()=>synthPole(19)],['ovation',()=>synthClap(90,4.2,9)]];
   const t0 = performance.now(); try { while (performance.now()-t0 < 5){ if (!chainG){ if (!chainQ.length) return; chainG = [chainQ[0][0], chainQ[0][1]()]; chainQ.shift(); } const y = chainG[1].next(); if (y.done){ CHAIN_BUFS[chainG[0]].push(y.value); chainG = null; } } } catch(e){ chainG = null; }
   setTimeout(buildChainBufs, 12); }
 function playChains(kind, vol){
@@ -8745,14 +8752,14 @@ const SFX = {
     if (SAMPLES.chains && playSample('chains', (k==='soft' ? 0.5 : k==='hit' ? 0.75 : 0.95)*v, (k==='soft' ? 1.06 : 0.97) + rand()*0.06)) return;
     if (!playChains(k, (k==='soft' ? 0.40 : 0.95)*v)){ noise(0.10, 4200, 3200, 0.6, 0.30*v); noise(0.22, 3400, 3000, 0.8, 0.10*v); } },
   // the caught disc drops onto the wires of the tray
-  trayIn(v){ buzz(15); playChains('tray', clamp(0.18 + (v||2)*0.12, 0.2, 0.6)); },
+  trayIn(v){ buzz(15); const g = clamp(0.20 + (v||2)*0.10, 0.22, 0.55); if (!playSample('basket', g, 1.02+rand()*0.10)) playChains('tray', g); },
+  tapin(){ buzz([20,60,30]); playChains('soft', 0.42); const drop = ()=>{ if (!playSample('basket', 0.55, 1.05+rand()*0.08)) playChains('tray', 0.55); }; if (AC) setTimeout(drop, 130); },
   // trunk: a plank slapped on a plank, louder the harder the disc hits
   knock(v){ const g = clamp(0.38+(v==null?12:v)*0.038, 0.38, 1.0); buzz(v > 9 ? [45,20,20] : 30); if (!playChains('wood', g)){ noise(0.03, 1900, 1100, 0.6, 0.7*g); noise(0.05, 520, 380, 1.4, 0.6*g); } },
   leaves(){ noise(0.4, 3000, 1500, 0.6, 0.15); },
   clank(){ SFX.tray(); },
   // galvanised pole (≈4 cm steel tube): a clear ringing 'ding' with long decay (free-bar partial ratios)
-  pole(v){ buzz(30); if (playSample('basket', clamp(0.45 + (v||5)*0.04, 0.45, 0.85), 1.12 + rand()*0.08)) return;
-    metal(560 + rand()*40, [1, 2.76, 5.40, 8.93], 1.4, clamp(0.12 + (v||5)*0.02, 0.12, 0.35), 0.5); noise(0.08, 900, 300, 1.5, 0.12); },
+  pole(v){ buzz(30); const g = clamp(0.42+(v||5)*0.045, 0.45, 1.0); if (!playChains('pole', g)){ metal(498, [1, 1.69, 2.6, 3.76], 0.3, 0.3*g, 0.8); noise(0.05, 900, 300, 1.5, 0.2); } if (AC) setTimeout(()=>playChains('soft', 0.10+0.10*g), 18); },
   // yellow steel band / lid: a lower, plate-like 'bong'
   band(v){ buzz(40); if (!playSample('basket', clamp(0.55 + (v||5)*0.04, 0.55, 1.0), 0.95 + rand()*0.08)){
     metal(310 + rand()*30, [1, 1.59, 2.14, 2.65, 3.6], 0.7, clamp(0.12 + (v||5)*0.02, 0.12, 0.32), 0.8); noise(0.06, 2500, 800, 1, 0.12); }
@@ -8763,7 +8770,7 @@ const SFX = {
   splash(){ noise(0.7, 1800, 300, 0.7, 0.35, 'lowpass'); },
   step(){ noise(0.06, 600, 300, 1, 0.03, 'lowpass'); },
 // people by the basket clap: a few for a birdie, more for an eagle or an ace. No jingle
-  clap(big){ playChains(big ? 'ovation' : 'clap', big ? 0.50 : 0.34); },
+  clap(big){ playChains(big ? 'ovation' : 'clap', big ? 0.46 : 0.30); },
   buy(){ noise(0.035, 1500, 900, 2.2, 0.22); setTimeout(()=>noise(0.045, 2100, 1300, 2.2, 0.26), 85); }
 };
 
@@ -12707,7 +12714,7 @@ function frame(now){
       const v = (u-0.55)/0.45, e = v*v; const to = new THREE.Vector3(world.bx, 0.64 + (world.by||0), world.bz);
       disc.position.copy(S.tap.from).lerp(to, e); disc.position.y += Math.sin(v*Math.PI)*0.12;
       disc.rotation.set(0.15*(1-v), 0, 0);
-      if (u >= 1 && !S.tap.done){ S.tap.done = true; S.strokes++; SFX.chains('soft', 3); chainShake(0.02, S.tap.y); S.fl = { p:[world.bx,0.62+(world.by||0),world.bz], v:[0,0,0], done:true, inBasket:true, ground:true, h:1, spin:0 }; holed(); }
+      if (u >= 1 && !S.tap.done){ S.tap.done = true; S.strokes++; SFX.tapin(); chainShake(0.02, S.tap.y); S.fl = { p:[world.bx,0.62+(world.by||0),world.bz], v:[0,0,0], done:true, inBasket:true, ground:true, h:1, spin:0 }; holed(); }
     }
   } else if (S.state==='menu' || S.state==='intro' || S.state==='flyby'){
     if (S.state==='intro' && !S.crsHold) S.introT += dt;
